@@ -5,6 +5,7 @@ import { getUserApi } from '@jellyfin/sdk/lib/utils/api/user-api';
 import axios, { type AxiosInstance } from 'axios';
 import { getOrCreateDeviceId } from './device';
 import { AppError, toAppError } from './errors';
+import type { ApiContext } from './library';
 import { probeServer } from './server';
 import { STORAGE_KEYS, readJson, writeJson, type KeyValueStorage } from './storage';
 import type { ClientIdentity, ServerInfo, SessionState, StoredSession, UserSummary } from './types';
@@ -115,6 +116,14 @@ export class VanityClient {
   get api(): Api {
     if (!this.currentApi) throw new AppError('unknown', 'Not connected to a server yet.');
     return this.currentApi;
+  }
+
+  /** Api plus user id for signed-in requests. Throws 'unauthorized' when signed out. */
+  get context(): ApiContext {
+    if (this.state.status !== 'signedIn' || !this.currentApi) {
+      throw new AppError('unauthorized', 'You are not signed in.');
+    }
+    return { api: this.currentApi, userId: this.state.user.id };
   }
 
   /** Restores the saved server and session. Call once at launch, and again to retry. */

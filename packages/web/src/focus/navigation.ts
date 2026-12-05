@@ -49,7 +49,8 @@ function isVisible(el: HTMLElement): boolean {
 }
 
 function focusables(): HTMLElement[] {
-  return Array.from(scopeRoot().querySelectorAll<HTMLElement>(FOCUSABLE)).filter(isVisible);
+  // tabindex="-1" marks pointer-only controls; remotes skip them.
+  return Array.from(scopeRoot().querySelectorAll<HTMLElement>(FOCUSABLE)).filter((el) => el.tabIndex >= 0 && isVisible(el));
 }
 
 function focusElement(el: HTMLElement): void {
