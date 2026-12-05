@@ -2,6 +2,7 @@
 // lives in the web app; this file only owns the window.
 const { app, BrowserWindow, Menu, shell } = require('electron');
 const path = require('node:path');
+const { installUpdaterHandlers } = require('./updater.cjs');
 
 const isMac = process.platform === 'darwin';
 // Set VANITYTV_DEV_URL=http://localhost:5173 to point the window at `pnpm dev`.
@@ -18,7 +19,8 @@ function createWindow() {
     autoHideMenuBar: true,
     show: false,
     webPreferences: {
-      // The page is plain web content: no Node.js access.
+      // The page is plain web content: no Node.js access beyond the updater bridge.
+      preload: path.join(__dirname, 'preload.cjs'),
       contextIsolation: true,
       nodeIntegration: false,
       sandbox: true,
@@ -46,7 +48,7 @@ function createWindow() {
 function buildMenu() {
   const template = [
     ...(isMac ? [{ role: 'appMenu' }] : []),
-    // Edit keeps copy/paste working in the server address and sign-in fields.
+    // Edit keeps copy/paste working in the sign-in fields.
     { role: 'editMenu' },
     {
       label: 'View',
@@ -69,6 +71,7 @@ if (!app.requestSingleInstanceLock()) {
   });
   app.whenReady().then(() => {
     buildMenu();
+    installUpdaterHandlers();
     createWindow();
     app.on('activate', () => {
       if (BrowserWindow.getAllWindows().length === 0) createWindow();

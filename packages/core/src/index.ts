@@ -40,3 +40,13 @@ export {
 } from './library';
 export { getContinueWatching, getNextUp, getRecentlyAdded } from './home';
 export * from './playback';
+export {
+  checkForUpdate,
+  parseRelease,
+  pickAsset,
+  type AvailableUpdate,
+  type ReleaseAsset,
+  type ReleaseInfo,
+  type UpdateCheckOptions,
+  type UpdateTarget,
+} from './updates';

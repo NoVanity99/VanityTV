@@ -8,6 +8,7 @@ import { Button } from '../components/Button';
 import { ErrorNotice } from '../components/ErrorNotice';
 import { TextField } from '../components/TextField';
 import { useBackHandler, useInitialFocus } from '../focus/hooks';
+import { exitApp } from '../platform/tv';
 
 export function SignInScreen({ server, sessionExpired }: { server: ServerInfo; sessionExpired: boolean }) {
   const [username, setUsername] = useState('');
@@ -17,8 +18,7 @@ export function SignInScreen({ server, sessionExpired }: { server: ServerInfo; s
   useInitialFocus();
   useTitle('Sign in');
 
-  const changeServer = () => void client.forgetServer();
-  useBackHandler(changeServer);
+  useBackHandler(() => exitApp());
 
   async function onSubmit(event: FormEvent) {
     event.preventDefault();
@@ -75,9 +75,6 @@ export function SignInScreen({ server, sessionExpired }: { server: ServerInfo; s
         <div className="actions">
           <Button type="submit" variant="primary" busy={busy}>
             {busy ? 'Signing in…' : 'Sign in'}
-          </Button>
-          <Button variant="quiet" onClick={changeServer}>
-            Change server
           </Button>
         </div>
       </form>

@@ -13,8 +13,9 @@ android {
     defaultConfig {
         applicationId "com.novanity.vanitytv"
         minSdkVersion rootProject.ext.minSdkVersion
-        versionCode 1
-        versionName "1.0"
+        // The release workflow passes the real numbers; these are for local builds.
+        versionCode((project.findProperty('appVersionCode') ?: '1') as Integer)
+        versionName project.findProperty('appVersionName') ?: '0.1.0'
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
         aaptOptions {
              // Files and dirs to omit from the packaged assets dir, modified to accommodate modern web apps.
@@ -22,9 +23,24 @@ android {
             ignoreAssetsPattern = '!.svn:!.git:!.ds_store:!*.scc:.*:!CVS:!thumbs.db:!picasa.ini:!*~'
         }
     }
-    buildTypes {
+    signingConfigs {
+        // The key lives in the repository so every build, from any machine,
+        // can be installed over the previous one. It only proves "same
+        // project"; do not reuse it for a store listing.
         release {
-            minifyEnabled true
+            storeFile file('vanitytv-release.jks')
+            storePassword 'vanitytv'
+            keyAlias 'vanitytv'
+            keyPassword 'vanitytv'
+        }
+    }
+    buildTypes {
+        debug {
+            signingConfig signingConfigs.release
+        }
+        release {
+            signingConfig signingConfigs.release
+            minifyEnabled false
             proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
         }
     }

@@ -9,7 +9,7 @@ A web client for a self-hosted Jellyfin server, with its own interface.
 
 ```bash
 pnpm install
-cp .env.example .env.local   # optional: prefill your server address
+cp .env.example .env.local   # optional: development settings
 pnpm dev                     # http://localhost:5173
 ```
 
@@ -23,11 +23,11 @@ pnpm build                   # output in packages/web/dist
 
 ## Configuration
 
-Set these in `.env.local` (git-ignored). Never commit a server address or credentials.
+Set these in `.env.local` (git-ignored). Never commit credentials.
 
 | Variable | Purpose |
 |---|---|
-| `VITE_DEFAULT_SERVER_URL` | Prefills the Connect screen during development. |
+| `VITE_SERVER_URL` | Points a development build at a different server than the built-in one. |
 | `VANITYTV_BUILD_TARGET` | Browser engines the build is compiled for. Default `chrome68` (webOS 5 / Tizen 5.5 era TVs). Comma-separated, e.g. `chrome79,safari13`. |
 
 ## Remote control and keyboard
@@ -56,9 +56,25 @@ The same web build is wrapped for each platform; neither wrapper contains app lo
 - `packages/desktop` – Electron shell for Windows, macOS and Linux.
 - `packages/android` – Capacitor shell for Android phones and tablets (Android 8+).
 
-Every push to `main` runs the **Package apps** workflow (`.github/workflows/package.yml`), which uploads a Windows installer, macOS disk images (Apple Silicon and Intel) and an Android APK as build artifacts on the run's page under the repository's Actions tab.
+### Releases and updates
 
-Build on your own machine:
+The **Package apps** workflow (`.github/workflows/package.yml`) builds the installers on every push. A push to `main`, or a manual run of the workflow, also publishes them as a GitHub release numbered `0.2.<run number>`. Downloads are on the repository's Releases page.
+
+Installed apps ask GitHub for the latest release at launch and every six hours, and offer newer versions in an "Update available" dialog:
+
+- Windows downloads the installer, runs it and restarts.
+- macOS downloads the disk image and opens it; drag the app into Applications to replace the old one. (Replacing the app silently needs an Apple Developer ID signature.)
+- Android hands the APK to the browser to download; open it to install.
+
+The version check is in `packages/core/src/updates.ts`; the repository it reads is set in `packages/web/src/app/config.ts`.
+
+The Android APK is signed with the key in `packages/android/android/app/vanitytv-release.jks` so each build installs over the last. The key is public with the repository: it is fine for sideloading, not for a store listing.
+
+### Server address
+
+The Jellyfin server address is built in (`packages/web/src/app/config.ts`); the app connects to it by itself. `VITE_SERVER_URL` in `.env.local` overrides it for development.
+
+### Building locally
 
 ```
 pnpm package:desktop          # installer for the OS you run it on, in packages/desktop/release
@@ -66,4 +82,4 @@ pnpm desktop                  # run the desktop app without packaging
 pnpm --filter @vanitytv/android apk   # needs Node 24+, JDK 21 and the Android SDK
 ```
 
-The builds are unsigned. Windows SmartScreen shows "More info → Run anyway". A macOS app downloaded from the internet is blocked by Gatekeeper until allowed under System Settings → Privacy & Security; an app built locally with `pnpm package:desktop` opens without that step. The Android APK is a debug build to sideload.
+The builds are not signed by a registered developer. Windows SmartScreen shows "More info → Run anyway". A macOS app downloaded from the internet is blocked by Gatekeeper until allowed under System Settings → Privacy & Security.

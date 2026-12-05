@@ -5,7 +5,7 @@
   "description": "VanityTV for Android phones and tablets (the web app in a Capacitor shell)",
   "scripts": {
     "sync": "pnpm --filter @vanitytv/web build && cap sync android",
-    "apk": "pnpm sync && cd android && ./gradlew assembleDebug",
+    "apk": "pnpm sync && cd android && ./gradlew assembleRelease",
     "open": "cap open android"
   },
   "dependencies": {
