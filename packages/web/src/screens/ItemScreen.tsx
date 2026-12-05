@@ -1,4 +1,5 @@
 import { useEffect, useState, type ReactNode } from 'react';
+import { useTitle } from '../app/useTitle';
 import {
   episodeLabel,
   formatPosition,
@@ -26,7 +27,7 @@ import { ErrorNotice } from '../components/ErrorNotice';
 import { EmptyState, ErrorState, Loading } from '../components/States';
 
 export function ItemScreen({ itemId }: { itemId: string }) {
-  const state = useAsync(() => getItem(client.context, itemId), itemId);
+  const state = useAsync(() => getItem(client.context, itemId), `item:${itemId}`);
   if (state.status === 'loading') return <Loading />;
   if (state.status === 'error') return <ErrorState error={state.error} onRetry={state.reload} />;
   return <ItemDetail initial={state.data} />;
@@ -34,9 +35,13 @@ export function ItemScreen({ itemId }: { itemId: string }) {
 
 function ItemDetail({ initial }: { initial: MediaItem }) {
   const [item, setItem] = useState(initial);
+  // After coming Back (for example from the player) the page first shows what
+  // it had, then fresh data arrives: take it, so the resume point is current.
+  useEffect(() => setItem(initial), [initial]);
   // Bumped when watched state changes, so season and episode lists refetch.
   const [version, setVersion] = useState(0);
   const isSeries = item.type === 'Series';
+  useTitle(item.type === 'Episode' && item.seriesName ? `${item.seriesName}: ${item.name}` : item.name);
 
   // A season has no page of its own: show its series with that season open.
   const seasonRedirect = item.type === 'Season' && item.seriesId ? item.seriesId : null;
@@ -46,7 +51,7 @@ function ItemDetail({ initial }: { initial: MediaItem }) {
 
   const next = useAsync(
     () => (isSeries ? getNextEpisode(client.context, item.id) : Promise.resolve(null)),
-    `${item.id}:${version}`,
+    `next:${item.id}:${version}`,
   );
   useFocusContent(next.status !== 'loading');
 
@@ -193,7 +198,7 @@ function Actions({
 
 function Seasons({ series, nextEpisode, version }: { series: MediaItem; nextEpisode: MediaItem | null; version: number }) {
   const route = useRoute();
-  const seasons = useAsync(() => getSeasons(client.context, series.id), `${series.id}:${version}`);
+  const seasons = useAsync(() => getSeasons(client.context, series.id), `seasons:${series.id}:${version}`);
 
   if (seasons.status === 'loading') return <Loading />;
   if (seasons.status === 'error') return <ErrorState error={seasons.error} onRetry={seasons.reload} compact />;
@@ -231,7 +236,7 @@ function Seasons({ series, nextEpisode, version }: { series: MediaItem; nextEpis
 }
 
 function Episodes({ seriesId, seasonId, version }: { seriesId: string; seasonId: string; version: number }) {
-  const episodes = useAsync(() => getEpisodes(client.context, seriesId, seasonId), `${seasonId}:${version}`);
+  const episodes = useAsync(() => getEpisodes(client.context, seriesId, seasonId), `episodes:${seasonId}:${version}`);
   if (episodes.status === 'loading') return <Loading />;
   if (episodes.status === 'error') return <ErrorState error={episodes.error} onRetry={episodes.reload} compact />;
   if (episodes.data.length === 0) return <p className="muted">This season has no episodes on the server.</p>;

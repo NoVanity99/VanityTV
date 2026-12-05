@@ -1,7 +1,8 @@
 import { useEffect, useState, type FormEvent } from 'react';
+import { useTitle } from '../app/useTitle';
 import { MIN_SEARCH_LENGTH, hasResults, normalizeSearchTerm, search, type MediaItem } from '@vanitytv/core';
 import { client } from '../app/client';
-import { buildPath, navigate, useRoute } from '../app/router';
+import { buildPath, navigate, restoreScreen, useRoute } from '../app/router';
 import { useAsync } from '../app/useAsync';
 import { LandscapeCard, PosterCard } from '../components/Card';
 import { Row } from '../components/Row';
@@ -13,7 +14,12 @@ export function SearchScreen() {
   // The term lives in the URL so Back from a result returns to the same results.
   const term = normalizeSearchTerm(useRoute().query.q ?? '');
   const [text, setText] = useState(term);
-  const results = useAsync(() => search(client.context, term), term);
+  useTitle(term ? `Search: ${term}` : 'Search');
+  const results = useAsync(() => search(client.context, term), `search:${term}`);
+  // Coming Back from a result: return to the card, not the text box.
+  useEffect(() => {
+    if (results.status === 'ready') restoreScreen();
+  }, [results.status]);
 
   const commit = (value: string) => {
     const next = normalizeSearchTerm(value);

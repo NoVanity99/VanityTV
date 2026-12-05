@@ -1,4 +1,5 @@
 import { useEffect, useRef } from 'react';
+import { useTitle } from '../app/useTitle';
 import {
   DEFAULT_DIRECTION,
   getLibraryGenres,
@@ -52,11 +53,12 @@ export function LibraryScreen({ libraryId }: { libraryId: string }) {
 function LibraryGrid({ library }: { library: Library }) {
   const route = useRoute();
   const query = queryFromParams(library, route.query);
+  useTitle(library.name);
   const key = pathForQuery(query);
   const update = (changes: Partial<LibraryQuery>) => navigate(pathForQuery({ ...query, ...changes }), { replace: true });
 
-  const genres = useAsync(() => getLibraryGenres(client.context, library), library.id);
-  const list = usePagedItems((startIndex) => getLibraryPage(client.context, query, startIndex), key);
+  const genres = useAsync(() => getLibraryGenres(client.context, library), `genres:${library.id}`);
+  const list = usePagedItems((startIndex) => getLibraryPage(client.context, query, startIndex), `items:${key}`);
   useFocusContent(list.status === 'ready' && list.items.length > 0);
 
   // Infinite scroll: fetch the next page when the end of the grid comes near.

@@ -1,4 +1,5 @@
 import { useState, type FormEvent } from 'react';
+import { useTitle } from '../app/useTitle';
 import type { ServerInfo } from '@vanitytv/core';
 import { client } from '../app/client';
 import { describeError, type ErrorText } from '../app/errorText';
@@ -14,6 +15,7 @@ export function SignInScreen({ server, sessionExpired }: { server: ServerInfo; s
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<ErrorText | null>(null);
   useInitialFocus();
+  useTitle('Sign in');
 
   const changeServer = () => void client.forgetServer();
   useBackHandler(changeServer);

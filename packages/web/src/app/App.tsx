@@ -11,7 +11,7 @@ import { StartingScreen, UnreachableScreen } from '../screens/StatusScreens';
 import { EmptyState } from '../components/States';
 import { focusFirst } from '../focus/navigation';
 import { client, useSession } from './client';
-import { href, useRoute } from './router';
+import { href, isReturning, restoreScreen, useRoute } from './router';
 import { Shell } from './Shell';
 
 let started = false;
@@ -57,11 +57,13 @@ function SignedInRoutes() {
   const { path, segments } = useRoute();
   const [section, id] = segments;
 
-  // Every screen starts scrolled to the top with focus somewhere sensible.
+  // A new screen starts at the top with focus somewhere sensible; a screen
+  // the user came Back to is put back the way they left it.
   // This lives in the component that renders the screen so that it runs
   // after the new screen is in the DOM.
   useEffect(() => {
-    window.scrollTo(0, 0);
+    if (restoreScreen()) return;
+    if (!isReturning()) window.scrollTo(0, 0);
     focusFirst();
   }, [path]);
 

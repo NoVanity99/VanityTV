@@ -4,8 +4,9 @@ import { Button } from '../components/Button';
 import { ErrorState, Loading } from '../components/States';
 import { useBackHandler } from '../focus/hooks';
 import { focusFirst } from '../focus/navigation';
+import { exitApp } from '../platform/tv';
 import { client } from './client';
-import { href, navigate, useRoute } from './router';
+import { href, navigate, restoreScreen, useRoute } from './router';
 import { useAsync } from './useAsync';
 
 const LibrariesContext = createContext<Library[]>([]);
@@ -15,6 +16,7 @@ export const useLibraries = (): Library[] => useContext(LibrariesContext);
 export function useFocusContent(ready: boolean): void {
   useEffect(() => {
     if (!ready) return;
+    if (restoreScreen()) return;
     const active = document.activeElement;
     if (!active || active === document.body || active.closest('.nav')) focusFirst();
   }, [ready]);
@@ -23,11 +25,12 @@ export function useFocusContent(ready: boolean): void {
 /** Signed-in frame: top navigation plus the current screen. */
 export function Shell({ user, children }: { user: UserSummary; children: ReactNode }) {
   const route = useRoute();
-  const libraries = useAsync(() => getLibraries(client.context), user.id);
+  const libraries = useAsync(() => getLibraries(client.context), `libraries:${user.id}`);
   const [signingOut, setSigningOut] = useState(false);
 
   useBackHandler(() => {
-    if (route.path === '/') return false;
+    // Back on the home screen leaves the app on a TV; elsewhere it goes back a screen.
+    if (route.path === '/') return exitApp();
     window.history.back();
   });
 

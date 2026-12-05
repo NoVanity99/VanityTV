@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react';
+import { useTitle } from '../app/useTitle';
 import {
   getContinueWatching,
   getNextUp,
@@ -58,12 +59,13 @@ function HomeRow({
 }
 
 function RecentlyAdded({ library, autoFocus }: { library: Library; autoFocus: boolean }) {
-  const state = useAsync(() => getRecentlyAdded(client.context, library), library.id);
+  const state = useAsync(() => getRecentlyAdded(client.context, library), `latest:${library.id}`);
   return <HomeRow title={`Recently added in ${library.name}`} state={state} autoFocus={autoFocus} />;
 }
 
 export function HomeScreen() {
   const libraries = useLibraries();
+  useTitle('Home');
   const resume = useAsync(() => getContinueWatching(client.context), 'resume');
   const nextUp = useAsync(() => getNextUp(client.context), 'nextUp');
 

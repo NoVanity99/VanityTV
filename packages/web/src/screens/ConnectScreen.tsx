@@ -1,4 +1,5 @@
 import { useState, type FormEvent } from 'react';
+import { useTitle } from '../app/useTitle';
 import { client } from '../app/client';
 import { describeError, type ErrorText } from '../app/errorText';
 import { AuthLayout } from '../components/AuthLayout';
@@ -12,6 +13,7 @@ export function ConnectScreen() {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<ErrorText | null>(null);
   useInitialFocus();
+  useTitle('Connect');
 
   async function onSubmit(event: FormEvent) {
     event.preventDefault();

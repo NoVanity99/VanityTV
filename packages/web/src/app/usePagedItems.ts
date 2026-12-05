@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import type { Page } from '@vanitytv/core';
+import { cacheData, cachedData, isReturning } from './router';
 
 export interface PagedState<T> {
   status: 'loading' | 'ready' | 'loadingMore' | 'error' | 'moreError';
@@ -16,12 +17,17 @@ export function usePagedItems<T>(
   loadPage: (startIndex: number) => Promise<Page<T>>,
   key: string,
 ): PagedState<T> & { loadMore: () => void; retry: () => void } {
-  const [state, setState] = useState<PagedState<T>>(EMPTY);
-  const next = useRef<number | null>(0);
+  // Coming Back to a long grid: reuse the pages already loaded, so the poster
+  // the user left from is still there to return to.
+  const restored = useRef(isReturning() ? cachedData<{ state: PagedState<T>; next: number | null }>(key) : undefined);
+  const [state, setState] = useState<PagedState<T>>(restored.current?.state ?? EMPTY);
+  const next = useRef<number | null>(restored.current ? restored.current.next : 0);
   const busy = useRef(false);
   const run = useRef(0);
   const loader = useRef(loadPage);
   loader.current = loadPage;
+  const keyRef = useRef(key);
+  keyRef.current = key;
 
   const fetchPage = useCallback((first: boolean) => {
     const startIndex = first ? 0 : next.current;
@@ -34,12 +40,16 @@ export function usePagedItems<T>(
         if (thisRun !== run.current) return;
         busy.current = false;
         next.current = page.nextStartIndex;
-        setState((s) => ({
-          status: 'ready',
-          items: first ? page.items : s.items.concat(page.items),
-          total: page.total,
-          hasMore: page.nextStartIndex !== null,
-        }));
+        setState((s) => {
+          const updated: PagedState<T> = {
+            status: 'ready',
+            items: first ? page.items : s.items.concat(page.items),
+            total: page.total,
+            hasMore: page.nextStartIndex !== null,
+          };
+          cacheData(keyRef.current, { state: updated, next: page.nextStartIndex });
+          return updated;
+        });
       },
       (error: unknown) => {
         if (thisRun !== run.current) return;
@@ -52,6 +62,11 @@ export function usePagedItems<T>(
   useEffect(() => {
     run.current += 1;
     busy.current = false;
+    if (restored.current) {
+      // First run after a restore: the state is already in place.
+      restored.current = undefined;
+      return;
+    }
     next.current = 0;
     fetchPage(true);
   }, [key, fetchPage]);

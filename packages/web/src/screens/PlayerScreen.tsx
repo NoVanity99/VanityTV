@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState, type KeyboardEvent as ReactKeyboardEvent, type PointerEvent as ReactPointerEvent } from 'react';
+import { useTitle } from '../app/useTitle';
 import {
   AppError,
   MAX_FALLBACK_LEVEL,
@@ -48,7 +49,7 @@ function leavePlayer(): void {
 
 export function PlayerScreen({ itemId }: { itemId: string }) {
   const fromStart = useRoute().query.start === '0';
-  const item = useAsync(() => getItem(client.context, itemId), itemId);
+  const item = useAsync(() => getItem(client.context, itemId), `play:${itemId}`);
   useEffect(() => {
     if (item.status === 'error') focusFirst();
   }, [item.status]);
@@ -122,9 +123,10 @@ function Player({ item, startSeconds }: { item: MediaItem; startSeconds: number 
 
   const next = useAsync(
     () => (item.type === 'Episode' ? getEpisodeAfter(client.context, item) : Promise.resolve(null)),
-    item.id,
+    `after:${item.id}`,
   );
   const nextEpisode = next.data ?? null;
+  useTitle(item.type === 'Episode' && item.seriesName ? `${item.seriesName}: ${item.name}` : item.name);
 
   // Mutable playback session state that event handlers need without re-rendering.
   const session = useRef({

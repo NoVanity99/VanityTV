@@ -54,13 +54,14 @@ function focusables(): HTMLElement[] {
 }
 
 function focusElement(el: HTMLElement): void {
-  el.focus();
-  if (typeof el.scrollIntoView === 'function') {
-    try {
-      el.scrollIntoView({ block: 'nearest', inline: 'nearest' });
-    } catch {
-      el.scrollIntoView(false);
-    }
+  el.focus({ preventScroll: true });
+  if (typeof el.scrollIntoView !== 'function') return;
+  // Keep the focused item away from the screen edges so the user can always
+  // see what comes next, in rows and in grids.
+  try {
+    el.scrollIntoView({ block: 'center', inline: 'center' });
+  } catch {
+    el.scrollIntoView(false);
   }
 }
 
