@@ -48,3 +48,22 @@ In the player, with the controls hidden: Enter plays/pauses, Left/Right seek 10 
 - **The server must accept cross-origin requests** from wherever the web app is served. Jellyfin does by default.
 - **Styling for old TV engines:** `packages/web/src/styles/global.css` starts with a list of CSS features to avoid.
 - **SDK version:** `@jellyfin/sdk` is pinned in `packages/core/package.json`. Pick the release that matches the server version.
+
+## Packaged apps
+
+The same web build is wrapped for each platform; neither wrapper contains app logic.
+
+- `packages/desktop` – Electron shell for Windows, macOS and Linux.
+- `packages/android` – Capacitor shell for Android phones and tablets (Android 8+).
+
+Every push to `main` runs the **Package apps** workflow (`.github/workflows/package.yml`), which uploads a Windows installer, macOS disk images (Apple Silicon and Intel) and an Android APK as build artifacts on the run's page under the repository's Actions tab.
+
+Build on your own machine:
+
+```
+pnpm package:desktop          # installer for the OS you run it on, in packages/desktop/release
+pnpm desktop                  # run the desktop app without packaging
+pnpm --filter @vanitytv/android apk   # needs Node 24+, JDK 21 and the Android SDK
+```
+
+The builds are unsigned. Windows SmartScreen shows "More info → Run anyway". A macOS app downloaded from the internet is blocked by Gatekeeper until allowed under System Settings → Privacy & Security; an app built locally with `pnpm package:desktop` opens without that step. The Android APK is a debug build to sideload.

@@ -1102,3 +1102,25 @@ html[data-input='keys'] .player-volume:focus .player-seek-track {
     display: none;
   }
 }
+
+/* ---------- Phones: keep clear of notches and system bars ---------- */
+/* Engines without env() ignore these declarations and keep the padding above. */
+
+.page {
+  padding-top: calc(1rem + env(safe-area-inset-top));
+  padding-bottom: calc(4rem + env(safe-area-inset-bottom));
+}
+.auth {
+  padding-top: calc(2rem + env(safe-area-inset-top));
+  padding-bottom: calc(2rem + env(safe-area-inset-bottom));
+}
+.player-top {
+  padding-top: calc(1.25rem + env(safe-area-inset-top));
+  padding-left: calc(3vw + env(safe-area-inset-left));
+  padding-right: calc(3vw + env(safe-area-inset-right));
+}
+.player-bottom {
+  padding-bottom: calc(1.25rem + env(safe-area-inset-bottom));
+  padding-left: calc(3vw + env(safe-area-inset-left));
+  padding-right: calc(3vw + env(safe-area-inset-right));
+}
