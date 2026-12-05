@@ -25,6 +25,11 @@ describe('pickNext', () => {
   it('moves up from either button to the field', () => {
     expect(pickNext(quiet, [field, primary], 'up')).toBe(0);
   });
+  it('does not jump sideways to something in a different row', () => {
+    const farCorner = box(900, -300, 100, 40);
+    expect(pickNext(quiet, [field, primary, farCorner], 'right')).toBe(-1);
+    expect(pickNext(farCorner, [field, primary, quiet], 'down')).toBe(0);
+  });
   it('stays in the same column of a grid', () => {
     const grid = [box(0, 0, 100, 150), box(110, 0, 100, 150), box(0, 160, 100, 150), box(110, 160, 100, 150)];
     expect(pickNext(grid[1] as Box, grid, 'down')).toBe(3);

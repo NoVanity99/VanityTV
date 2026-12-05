@@ -50,6 +50,10 @@ export function pickNext(from: Box, candidates: readonly Box[], direction: Direc
     const across = horizontal
       ? Math.max(0, box.top - from.bottom, from.top - box.bottom)
       : Math.max(0, box.left - from.right, from.left - box.right);
+    // Left/right never jump to a different row: that is how a remote ends up
+    // on a far-away control (e.g. from a detail button to Sign out).
+    if (horizontal && across > 0) return;
+
     // Among overlapping boxes prefer the one aligned to the same leading edge,
     // so moving down from a wide field lands on the first button of a row.
     const edgeOffset = horizontal ? Math.abs(box.top - from.top) : Math.abs(box.left - from.left);

@@ -4,7 +4,19 @@ export { getOrCreateDeviceId } from './device';
 export { addressCandidates, compareVersions, isMixedContent, probeServer } from './server';
 export { VanityClient, type VanityClientOptions } from './client';
 export type { ClientIdentity, ServerInfo, SessionState, StoredSession, UserSummary } from './types';
-export { episodeLabel, formatRuntime, mapItem, type ImageRef, type MediaItem, type MediaItemType } from './items';
+export {
+  episodeLabel,
+  formatPosition,
+  formatRuntime,
+  mapItem,
+  yearLabel,
+  type ImageRef,
+  type MediaItem,
+  type MediaItemType,
+  type UserState,
+} from './items';
+export { getEpisodes, getItem, getNextEpisode, getSeasons, pickSeason, setFavorite, setPlayed } from './details';
+export { EMPTY_SEARCH, MIN_SEARCH_LENGTH, hasResults, normalizeSearchTerm, search, type SearchResults } from './search';
 export { imageUrl, type ImageOptions } from './images';
 export {
   DEFAULT_DIRECTION,

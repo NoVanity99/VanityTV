@@ -31,12 +31,6 @@ export function Shell({ user, children }: { user: UserSummary; children: ReactNo
     window.history.back();
   });
 
-  // Every screen starts with focus somewhere sensible.
-  useEffect(() => {
-    focusFirst();
-    window.scrollTo(0, 0);
-  }, [route.path]);
-
   const current = (path: string) => (route.path === path ? 'page' : undefined);
 
   return (
@@ -59,6 +53,9 @@ export function Shell({ user, children }: { user: UserSummary; children: ReactNo
               {library.name}
             </a>
           ))}
+          <a className="nav-link" href={href('/search')} aria-current={current('/search')}>
+            Search
+          </a>
         </nav>
         <div className="topbar-actions">
           <span className="muted topbar-user">{user.name}</span>

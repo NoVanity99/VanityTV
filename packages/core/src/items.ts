@@ -1,4 +1,4 @@
-import type { BaseItemDto } from '@jellyfin/sdk/lib/generated-client/models';
+import type { BaseItemDto, UserItemDataDto } from '@jellyfin/sdk/lib/generated-client/models';
 
 export type MediaItemType = 'Movie' | 'Series' | 'Season' | 'Episode' | 'BoxSet' | 'Folder' | 'Other';
 
@@ -15,6 +15,10 @@ export interface MediaItem {
   name: string;
   type: MediaItemType;
   year: number | null;
+  /** Series only: year the show ended, when it has. */
+  endYear: number | null;
+  /** ISO date of first release / air date. */
+  premiereDate: string | null;
   runtimeMinutes: number | null;
   overview: string | null;
   communityRating: number | null;
@@ -48,7 +52,22 @@ function mapType(type: string | undefined): MediaItemType {
   return (KNOWN_TYPES as readonly string[]).includes(type ?? '') ? (type as MediaItemType) : 'Other';
 }
 
+export const TICKS_PER_SECOND = 10_000_000;
 export const TICKS_PER_MINUTE = 600_000_000;
+
+/** The per-user part of an item: what changes when you watch, mark or favorite it. */
+export type UserState = Pick<MediaItem, 'played' | 'favorite' | 'progressPercent' | 'positionTicks' | 'unplayedCount'>;
+
+export function mapUserState(userData: UserItemDataDto | null | undefined): UserState {
+  const percent = userData?.PlayedPercentage;
+  return {
+    unplayedCount: userData?.UnplayedItemCount ?? null,
+    played: userData?.Played === true,
+    favorite: userData?.IsFavorite === true,
+    progressPercent: typeof percent === 'number' && percent > 0 && percent < 100 ? Math.round(percent) : null,
+    positionTicks: userData?.PlaybackPositionTicks ?? 0,
+  };
+}
 
 function ref(itemId: string | null | undefined, type: ImageRef['type'], tag: string | null | undefined): ImageRef | null {
   return itemId && tag ? { itemId, type, tag } : null;
@@ -68,7 +87,6 @@ export function mapItem(dto: BaseItemDto): MediaItem {
   const seriesPrimary = ref(dto.SeriesId, 'Primary', dto.SeriesPrimaryImageTag);
   const backdrop = ownBackdrop ?? parentBackdrop;
 
-  const percent = userData?.PlayedPercentage;
   const runtimeTicks = dto.RunTimeTicks;
 
   return {
@@ -76,6 +94,8 @@ export function mapItem(dto: BaseItemDto): MediaItem {
     name: dto.Name ?? '',
     type,
     year: dto.ProductionYear ?? null,
+    endYear: type === 'Series' && dto.EndDate ? parseInt(dto.EndDate.slice(0, 4), 10) || null : null,
+    premiereDate: dto.PremiereDate ?? null,
     runtimeMinutes: runtimeTicks ? Math.max(1, Math.round(runtimeTicks / TICKS_PER_MINUTE)) : null,
     overview: dto.Overview ?? null,
     communityRating: dto.CommunityRating ?? null,
@@ -86,12 +106,7 @@ export function mapItem(dto: BaseItemDto): MediaItem {
     seasonId: dto.SeasonId ?? null,
     seasonNumber: type === 'Episode' ? (dto.ParentIndexNumber ?? null) : type === 'Season' ? (dto.IndexNumber ?? null) : null,
     episodeNumber: type === 'Episode' ? (dto.IndexNumber ?? null) : null,
-    unplayedCount: userData?.UnplayedItemCount ?? null,
-    played: userData?.Played === true,
-    favorite: userData?.IsFavorite === true,
-    progressPercent:
-      typeof percent === 'number' && percent > 0 && percent < 100 ? Math.round(percent) : null,
-    positionTicks: userData?.PlaybackPositionTicks ?? 0,
+    ...mapUserState(userData),
     // An episode's own Primary image is a 16:9 still, not a poster.
     poster: type === 'Episode' ? (seriesPrimary ?? null) : (ownPrimary ?? seriesPrimary),
     landscape:
@@ -114,4 +129,22 @@ export function formatRuntime(minutes: number | null): string | null {
   const h = Math.floor(minutes / 60);
   const m = minutes % 60;
   return h === 0 ? `${m}m` : m === 0 ? `${h}h` : `${h}h ${m}m`;
+}
+
+/** A position as a clock time: "46:40", "1:02:10". */
+export function formatPosition(ticks: number): string {
+  const total = Math.max(0, Math.floor(ticks / TICKS_PER_SECOND));
+  const h = Math.floor(total / 3600);
+  const m = Math.floor((total % 3600) / 60);
+  const s = total % 60;
+  const pad = (n: number) => (n < 10 ? `0${n}` : String(n));
+  return h > 0 ? `${h}:${pad(m)}:${pad(s)}` : `${m}:${pad(s)}`;
+}
+
+/** "2016", "2011 – 2019", "2022 – Present". */
+export function yearLabel(item: Pick<MediaItem, 'type' | 'year' | 'endYear'>, seriesEnded = true): string | null {
+  if (item.year === null) return null;
+  if (item.type !== 'Series') return String(item.year);
+  if (item.endYear === null) return seriesEnded ? String(item.year) : `${item.year} – Present`;
+  return item.endYear === item.year ? String(item.year) : `${item.year} – ${item.endYear}`;
 }

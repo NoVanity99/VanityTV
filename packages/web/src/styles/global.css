@@ -613,3 +613,217 @@ html[data-input='pointer'] .row-body:hover .row-page {
     animation: none;
   }
 }
+
+/* ---------- Detail pages ---------- */
+
+.page {
+  position: relative;
+  z-index: 0;
+}
+.detail-backdrop {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 75vh;
+  z-index: -1;
+  overflow: hidden;
+}
+.detail-backdrop img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center top;
+  opacity: 0.3;
+}
+.detail-backdrop::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  background: linear-gradient(to bottom, rgba(11, 11, 15, 0.2), var(--bg));
+}
+.detail-main {
+  display: flex;
+  align-items: flex-start;
+  padding-top: 1.5rem;
+  margin-bottom: 2.5rem;
+}
+.detail-art {
+  flex: none;
+  width: 15rem;
+  margin-right: 2.5rem;
+}
+.detail-art.card-landscape {
+  width: 24rem;
+}
+.detail-art .card-art {
+  box-shadow: 0 1.5rem 3rem rgba(0, 0, 0, 0.5);
+}
+.detail-info {
+  flex: 1;
+  min-width: 0;
+  max-width: 48rem;
+}
+.detail-info h1 {
+  font-size: 2.4rem;
+}
+.detail-series {
+  display: inline-block;
+  color: var(--accent);
+  text-decoration: none;
+  font-weight: 600;
+  border-radius: 0.3rem;
+  margin-bottom: 0.25rem;
+}
+.detail-meta {
+  white-space: pre-wrap;
+}
+.detail-actions {
+  margin-top: 1.25rem;
+  margin-bottom: 0.5rem;
+}
+a.btn {
+  text-decoration: none;
+}
+.btn[aria-pressed='true'] {
+  color: var(--accent);
+}
+.detail-overview {
+  font-size: 1.05rem;
+  line-height: 1.6;
+  color: #d5d3de;
+}
+@media (max-width: 760px) {
+  .detail-main {
+    display: block;
+  }
+  .detail-art,
+  .detail-art.card-landscape {
+    width: 60%;
+    max-width: 16rem;
+    margin: 0 0 1.5rem;
+  }
+  .detail-info h1 {
+    font-size: 1.8rem;
+  }
+}
+
+.season-tabs {
+  display: flex;
+  overflow-x: auto;
+  padding: 0.3rem;
+  margin: 0 -0.3rem 1rem;
+  scrollbar-width: none;
+}
+.season-tabs::-webkit-scrollbar {
+  display: none;
+}
+.season-tab {
+  flex: none;
+  font: inherit;
+  font-weight: 600;
+  color: var(--text-muted);
+  background: transparent;
+  border: 0;
+  border-radius: var(--radius);
+  padding: 0.5rem 1rem;
+  margin-right: 0.25rem;
+  cursor: pointer;
+}
+.season-tab:hover {
+  color: var(--text);
+}
+.season-tab[aria-selected='true'] {
+  color: var(--text);
+  background: var(--surface-raised);
+}
+.season-count {
+  display: inline-block;
+  margin-left: 0.5rem;
+  min-width: 1.4rem;
+  padding: 0 0.35rem;
+  border-radius: 0.7rem;
+  background: var(--line);
+  color: var(--text);
+  font-size: 0.75rem;
+  line-height: 1.4rem;
+  text-align: center;
+}
+html[data-input='keys'] .season-tab:focus,
+html[data-input='keys'] .episode:focus {
+  box-shadow: var(--focus-ring);
+}
+
+.episode {
+  display: flex;
+  align-items: flex-start;
+  color: inherit;
+  text-decoration: none;
+  padding: 0.75rem;
+  margin: 0 -0.75rem;
+  border-radius: var(--radius);
+}
+.episode:hover,
+.episode:focus {
+  background: var(--surface);
+}
+.episode-art {
+  flex: none;
+  width: 14rem;
+  margin-right: 1.25rem;
+}
+.episode-info {
+  flex: 1;
+  min-width: 0;
+  max-width: 50rem;
+}
+.episode-title {
+  font-weight: 600;
+}
+.episode-overview {
+  margin: 0.4rem 0 0;
+  color: var(--text-muted);
+  font-size: 0.9rem;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  overflow: hidden;
+}
+@media (max-width: 760px) {
+  .episode-art {
+    width: 8.5rem;
+    margin-right: 0.9rem;
+  }
+  .episode-overview {
+    -webkit-line-clamp: 2;
+  }
+}
+
+/* ---------- Search ---------- */
+
+.search-form {
+  max-width: 44rem;
+  margin: 0 0 1.5rem;
+}
+.search-input {
+  width: 100%;
+  font: inherit;
+  font-size: 1.2rem;
+  color: var(--text);
+  background: var(--surface);
+  border: 2px solid var(--line);
+  border-radius: var(--radius);
+  padding: 0.8rem 1rem;
+  -webkit-appearance: none;
+  appearance: none;
+}
+.search-input::placeholder {
+  color: #5f5d6c;
+}
+.search-input:focus {
+  border-color: var(--accent);
+  background: var(--surface-raised);
+}

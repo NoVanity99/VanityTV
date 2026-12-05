@@ -3,7 +3,7 @@ import { episodeLabel, imageUrl, type ImageRef, type MediaItem } from '@vanitytv
 import { client } from '../app/client';
 import { href } from '../app/router';
 
-function Artwork({ image, width, alt }: { image: ImageRef | null; width: number; alt: string }) {
+export function Artwork({ image, width, alt }: { image: ImageRef | null; width: number; alt: string }) {
   const [failed, setFailed] = useState(false);
   if (!image || failed) {
     return (
