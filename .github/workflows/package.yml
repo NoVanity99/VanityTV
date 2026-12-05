@@ -38,7 +38,9 @@ jobs:
       - run: pnpm install --frozen-lockfile
       - run: pnpm typecheck
       - run: pnpm test
-      - run: pnpm --filter @vanitytv/desktop run package ${{ matrix.flags }} -c.extraMetadata.version=${{ env.VANITYTV_VERSION }}
+      - run: pnpm --filter @vanitytv/desktop run package ${{ matrix.flags }} --config.extraMetadata.version=${{ env.VANITYTV_VERSION }}
+        # PowerShell would split the dotted option.
+        shell: bash
         env:
           CSC_IDENTITY_AUTO_DISCOVERY: 'false'
       - uses: actions/upload-artifact@v4
