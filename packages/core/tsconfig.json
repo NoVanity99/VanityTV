@@ -1,0 +1,9 @@
+{
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": {
+    // No "DOM" on purpose: core must stay importable from React Native.
+    "lib": ["ES2020"],
+    "types": []
+  },
+  "include": ["src"]
+}

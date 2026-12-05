@@ -1,0 +1,280 @@
+/*
+ * Smart-TV engines are old (Chromium 68 on webOS 5). Avoid: flex `gap`,
+ * clamp()/min()/max(), `inset`, :focus-visible, aspect-ratio. Use margins,
+ * media queries and the [data-input] attribute instead.
+ */
+
+:root {
+  --bg: #0b0b0f;
+  --surface: #16161d;
+  --surface-raised: #20202a;
+  --line: #2c2c38;
+  --text: #f2f1f6;
+  --text-muted: #9a98a8;
+  --accent: #c9a7ff;
+  --accent-ink: #17111f;
+  --danger: #ff8f8f;
+  --danger-bg: #2a1518;
+  --radius: 0.6rem;
+  --focus-ring: 0 0 0 0.2rem var(--accent);
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  font-size: 16px;
+  background: var(--bg);
+  color: var(--text);
+  font-family: system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+  line-height: 1.5;
+  -webkit-text-size-adjust: 100%;
+}
+/* Ten-foot UI: scale everything up on TV-sized viewports. */
+@media (min-width: 1600px) {
+  html {
+    font-size: 20px;
+  }
+}
+@media (min-width: 2400px) {
+  html {
+    font-size: 30px;
+  }
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+}
+
+h1 {
+  font-size: 1.75rem;
+  line-height: 1.2;
+  font-weight: 650;
+  margin: 0 0 0.5rem;
+}
+
+p {
+  margin: 0 0 0.75rem;
+}
+
+.muted {
+  color: var(--text-muted);
+}
+
+/* ---------- Focus ---------- */
+
+:focus {
+  outline: none;
+}
+/* Ring for keyboard/remote users; pointer users get hover styles instead. */
+html[data-input='keys'] .btn:focus,
+html[data-input='keys'] a:focus {
+  box-shadow: var(--focus-ring);
+}
+
+/* ---------- Wordmark ---------- */
+
+.wordmark {
+  font-size: 1.6rem;
+  font-weight: 750;
+  letter-spacing: -0.02em;
+  margin-bottom: 2.5rem;
+}
+.wordmark span {
+  color: var(--accent);
+}
+.wordmark-small {
+  font-size: 1.25rem;
+  margin: 0;
+}
+
+/* ---------- Auth screens ---------- */
+
+.auth {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 2rem 1.25rem;
+}
+.auth-panel {
+  width: 100%;
+  max-width: 26rem;
+}
+.auth-panel.center {
+  text-align: center;
+}
+.auth-subtitle {
+  color: var(--text-muted);
+  margin-bottom: 1.75rem;
+  overflow-wrap: anywhere;
+}
+
+/* ---------- Form controls ---------- */
+
+.field {
+  margin-bottom: 1.1rem;
+}
+.field label {
+  display: block;
+  font-size: 0.85rem;
+  color: var(--text-muted);
+  margin-bottom: 0.35rem;
+}
+.field input {
+  width: 100%;
+  font: inherit;
+  color: var(--text);
+  background: var(--surface);
+  border: 2px solid var(--line);
+  border-radius: var(--radius);
+  padding: 0.75rem 0.9rem;
+}
+.field input::placeholder {
+  color: #5f5d6c;
+}
+.field input:focus {
+  border-color: var(--accent);
+  background: var(--surface-raised);
+}
+.field-hint {
+  font-size: 0.85rem;
+  color: var(--text-muted);
+  margin: 0.35rem 0 0;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  margin: 1.5rem -0.375rem 0;
+}
+.actions > * {
+  margin: 0 0.375rem 0.75rem;
+}
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font: inherit;
+  font-weight: 600;
+  color: var(--text);
+  background: var(--surface-raised);
+  border: 0;
+  border-radius: var(--radius);
+  padding: 0.75rem 1.4rem;
+  min-height: 2.9rem;
+  cursor: pointer;
+  transition: background-color 0.12s, transform 0.12s;
+  -webkit-tap-highlight-color: transparent;
+}
+.btn:hover {
+  background: #2b2b38;
+}
+.btn:active {
+  transform: scale(0.98);
+}
+.btn-primary {
+  background: var(--accent);
+  color: var(--accent-ink);
+}
+.btn-primary:hover {
+  background: #d8bfff;
+}
+.btn-quiet {
+  background: transparent;
+  color: var(--text-muted);
+}
+.btn-quiet:hover,
+html[data-input='keys'] .btn-quiet:focus {
+  background: var(--surface);
+  color: var(--text);
+}
+.btn[aria-disabled='true'] {
+  cursor: progress;
+  opacity: 0.8;
+}
+.btn .spinner {
+  margin-right: 0.6rem;
+}
+
+/* ---------- Notices ---------- */
+
+.notice {
+  background: var(--surface);
+  border-left: 3px solid var(--accent);
+  border-radius: var(--radius);
+  padding: 0.8rem 1rem;
+  margin: 0 0 1.1rem;
+  overflow-wrap: anywhere;
+}
+.notice p {
+  margin: 0.25rem 0 0;
+  color: var(--text-muted);
+  font-size: 0.9rem;
+}
+.notice-error {
+  background: var(--danger-bg);
+  border-left-color: var(--danger);
+}
+.notice-error strong {
+  color: var(--danger);
+}
+
+/* ---------- Spinner ---------- */
+
+.spinner {
+  display: inline-block;
+  width: 1.1em;
+  height: 1.1em;
+  border: 0.15em solid currentColor;
+  border-right-color: transparent;
+  border-radius: 50%;
+  animation: spin 0.7s linear infinite;
+}
+.spinner-large {
+  font-size: 2rem;
+  color: var(--text-muted);
+}
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .spinner {
+    animation-duration: 2.5s;
+  }
+  .btn {
+    transition: none;
+  }
+}
+
+/* ---------- Signed-in shell (placeholder until step 2) ---------- */
+
+.page {
+  min-height: 100vh;
+  padding: 1.25rem 4vw 3rem;
+}
+.topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.topbar-actions {
+  display: flex;
+  align-items: center;
+}
+.topbar-actions > * + * {
+  margin-left: 1rem;
+}
+.empty {
+  max-width: 40rem;
+  margin: 18vh auto 0;
+  text-align: center;
+}

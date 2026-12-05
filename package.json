@@ -1,0 +1,14 @@
+{
+  "name": "vanitytv",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "packageManager": "pnpm@10.28.0",
+  "scripts": {
+    "dev": "pnpm --filter @vanitytv/web dev",
+    "build": "pnpm --filter @vanitytv/web build",
+    "preview": "pnpm --filter @vanitytv/web preview",
+    "typecheck": "pnpm -r typecheck",
+    "test": "pnpm -r test"
+  }
+}
