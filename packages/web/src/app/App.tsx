@@ -1,9 +1,10 @@
 import { useEffect } from 'react';
+import type { UserSummary } from '@vanitytv/core';
 import { ConnectScreen } from '../screens/ConnectScreen';
 import { HomeScreen } from '../screens/HomeScreen';
 import { ItemScreen } from '../screens/ItemScreen';
 import { LibraryScreen } from '../screens/LibraryScreen';
-import { PlayScreen } from '../screens/PlayScreen';
+import { PlayerScreen } from '../screens/PlayerScreen';
 import { SearchScreen } from '../screens/SearchScreen';
 import { SignInScreen } from '../screens/SignInScreen';
 import { StartingScreen, UnreachableScreen } from '../screens/StatusScreens';
@@ -36,12 +37,20 @@ export function App() {
     case 'unreachable':
       return <UnreachableScreen server={session.server} error={session.error} />;
     case 'signedIn':
-      return (
-        <Shell user={session.user}>
-          <SignedInRoutes />
-        </Shell>
-      );
+      return <SignedIn user={session.user} />;
   }
+}
+
+function SignedIn({ user }: { user: UserSummary }) {
+  const { segments } = useRoute();
+  const [section, id] = segments;
+  // The player takes over the whole screen, without the navigation frame.
+  if (section === 'play' && id) return <PlayerScreen key={id} itemId={id} />;
+  return (
+    <Shell user={user}>
+      <SignedInRoutes />
+    </Shell>
+  );
 }
 
 function SignedInRoutes() {
@@ -60,7 +69,6 @@ function SignedInRoutes() {
   // Keyed so each library/item gets fresh state.
   if (section === 'library' && id) return <LibraryScreen key={id} libraryId={id} />;
   if (section === 'item' && id) return <ItemScreen key={id} itemId={id} />;
-  if (section === 'play' && id) return <PlayScreen key={id} itemId={id} />;
   if (section === 'search') return <SearchScreen />;
   return (
     <EmptyState title="Page not found">

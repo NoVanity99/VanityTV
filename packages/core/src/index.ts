@@ -39,3 +39,4 @@ export {
   type WatchFilter,
 } from './library';
 export { getContinueWatching, getNextUp, getRecentlyAdded } from './home';
+export * from './playback';

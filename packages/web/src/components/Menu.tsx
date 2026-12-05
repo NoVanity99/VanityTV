@@ -12,13 +12,16 @@ interface Props<T extends string> {
   value: T;
   options: readonly MenuOption<T>[];
   onSelect: (value: T) => void;
+  /** Where the list opens relative to the button. */
+  placement?: 'down' | 'up';
+  align?: 'left' | 'right';
 }
 
 /**
  * A button that opens a list of choices. Used instead of <select>, whose
  * native popup cannot be driven reliably by a TV remote.
  */
-export function Menu<T extends string>({ label, value, options, onSelect }: Props<T>) {
+export function Menu<T extends string>({ label, value, options, onSelect, placement = 'down', align = 'left' }: Props<T>) {
   const [open, setOpen] = useState(false);
   const button = useRef<HTMLButtonElement>(null);
   const current = options.find((o) => o.value === value);
@@ -49,7 +52,7 @@ export function Menu<T extends string>({ label, value, options, onSelect }: Prop
       {open ? (
         <>
           <div className="menu-backdrop" onClick={close} />
-          <MenuList label={label} value={value} options={options} onClose={close} onSelect={(v) => { close(); onSelect(v); }} />
+          <MenuList label={label} value={value} options={options} placement={placement} align={align} onClose={close} onSelect={(v) => { close(); onSelect(v); }} />
         </>
       ) : null}
     </div>
@@ -62,10 +65,12 @@ function MenuList<T extends string>({
   options,
   onSelect,
   onClose,
+  placement,
+  align,
 }: Props<T> & { onClose: () => void }) {
   useBackHandler(onClose);
   return (
-    <div className="menu-list" role="listbox" aria-label={label} data-focus-trap>
+    <div className={`menu-list menu-${placement} menu-${align}`} role="listbox" aria-label={label} data-focus-trap>
       {options.map((option) => {
         const selected = option.value === value;
         return (

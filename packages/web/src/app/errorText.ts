@@ -15,6 +15,7 @@ const DETAILS: Partial<Record<AppErrorKind, string>> = {
   mixedContent:
     'Use an https:// address for the server, or open VanityTV from an http:// address or a packaged app.',
   notJellyfin: 'Check the port, and any base path your server is configured with.',
+  playback: 'Check the file plays in another Jellyfin app. If it does not, the problem is with the file or the server.',
   server: 'Try again in a moment. If it keeps happening, check the server log.',
 };
 

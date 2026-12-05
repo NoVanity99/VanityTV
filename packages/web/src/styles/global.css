@@ -827,3 +827,278 @@ html[data-input='keys'] .episode:focus {
   border-color: var(--accent);
   background: var(--surface-raised);
 }
+
+.menu-list.menu-up {
+  top: auto;
+  bottom: 100%;
+  margin: 0 0 0.35rem;
+}
+.menu-list.menu-right {
+  left: auto;
+  right: 0;
+}
+
+/* ---------- Player ---------- */
+
+.player {
+  position: fixed;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  z-index: 100;
+  background: #000;
+  color: #fff;
+  overflow: hidden;
+  -webkit-user-select: none;
+  user-select: none;
+}
+.player-idle {
+  cursor: none;
+}
+.player-video {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  background: #000;
+}
+.player-video::cue {
+  font-family: inherit;
+  color: #fff;
+  background: rgba(0, 0, 0, 0.6);
+}
+.player-center {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+}
+.player-center .spinner {
+  color: #fff;
+  font-size: 3rem;
+}
+.player-message {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 2rem;
+  text-align: center;
+  background: rgba(0, 0, 0, 0.85);
+}
+.player-message .state {
+  margin: 0 0 0.75rem;
+}
+.player-message .actions {
+  justify-content: center;
+}
+.player-notice {
+  position: absolute;
+  top: 5rem;
+  left: 50%;
+  transform: translateX(-50%);
+  background: rgba(22, 22, 29, 0.92);
+  border-radius: var(--radius);
+  padding: 0.6rem 1rem;
+}
+
+.player-controls {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  /* Let clicks through to the video except on the bars themselves. */
+  pointer-events: none;
+  /* Visible immediately when shown, so focus can move in straight away. */
+  transition: opacity 0.2s;
+}
+.player-idle .player-controls {
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 0.2s, visibility 0s 0.2s;
+}
+.player-top,
+.player-bottom {
+  pointer-events: auto;
+  padding: 1.25rem 3vw;
+}
+.player-top {
+  display: flex;
+  align-items: center;
+  background: linear-gradient(to bottom, rgba(0, 0, 0, 0.8), transparent);
+  padding-bottom: 3rem;
+}
+.player-bottom {
+  background: linear-gradient(to top, rgba(0, 0, 0, 0.9), transparent);
+  padding-top: 4rem;
+}
+.player-titles {
+  flex: 1;
+  min-width: 0;
+  margin: 0 1rem;
+}
+.player-title {
+  font-size: 1.25rem;
+  font-weight: 650;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.player-subtitle {
+  color: rgba(255, 255, 255, 0.7);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.player-method {
+  flex: none;
+  font-size: 0.8rem;
+  color: rgba(255, 255, 255, 0.6);
+}
+
+.icon {
+  display: block;
+}
+.player-button {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.9rem;
+  height: 2.9rem;
+  font: inherit;
+  font-size: 1.5rem;
+  color: #fff;
+  background: transparent;
+  border: 0;
+  border-radius: 50%;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.player-text-button {
+  font-size: 0.95rem;
+  font-weight: 650;
+}
+.player-button-main {
+  width: 3.5rem;
+  height: 3.5rem;
+  font-size: 2rem;
+  margin: 0 0.25rem;
+}
+.player-button:hover {
+  background: rgba(255, 255, 255, 0.15);
+}
+html[data-input='keys'] .player-button:focus {
+  background: var(--accent);
+  color: var(--accent-ink);
+}
+.player-buttons {
+  display: flex;
+  align-items: center;
+}
+.player-buttons > * {
+  margin-right: 0.35rem;
+}
+.player-buttons > *:last-child {
+  margin-right: 0;
+}
+.player-spacer {
+  flex: 1;
+}
+.player-buttons .menu-button {
+  min-height: 2.5rem;
+  padding: 0.4rem 0.9rem;
+  font-weight: 500;
+  background: rgba(255, 255, 255, 0.12);
+  color: #fff;
+  max-width: 16rem;
+}
+.player-buttons .menu-button > span:nth-child(2) {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.player-seek-row {
+  display: flex;
+  align-items: center;
+  margin-bottom: 0.5rem;
+}
+.player-time {
+  flex: none;
+  min-width: 3.5rem;
+  font-size: 0.9rem;
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+}
+.player-seek,
+.player-volume {
+  position: relative;
+  height: 1.75rem;
+  display: flex;
+  align-items: center;
+  cursor: pointer;
+  border-radius: 0.4rem;
+  touch-action: none;
+}
+.player-seek {
+  flex: 1;
+  margin: 0 0.75rem;
+}
+.player-volume {
+  flex: none;
+  width: 5.5rem;
+}
+.player-seek-track {
+  width: 100%;
+  height: 0.3rem;
+  border-radius: 0.15rem;
+  background: rgba(255, 255, 255, 0.3);
+  overflow: hidden;
+}
+.player-seek-fill {
+  height: 100%;
+  background: var(--accent);
+}
+.player-seek-thumb {
+  position: absolute;
+  top: 50%;
+  width: 0.9rem;
+  height: 0.9rem;
+  margin: -0.45rem 0 0 -0.45rem;
+  border-radius: 50%;
+  background: #fff;
+  opacity: 0;
+  transition: opacity 0.12s;
+}
+.player-seek:hover .player-seek-thumb,
+.player-seek:focus .player-seek-thumb {
+  opacity: 1;
+}
+html[data-input='keys'] .player-seek:focus .player-seek-track,
+html[data-input='keys'] .player-volume:focus .player-seek-track {
+  height: 0.55rem;
+  box-shadow: 0 0 0 0.15rem #fff;
+}
+@media (max-width: 640px) {
+  .player-volume,
+  .player-method {
+    display: none;
+  }
+  .player-buttons .menu-button .muted {
+    display: none;
+  }
+}

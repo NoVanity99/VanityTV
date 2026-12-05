@@ -11,6 +11,7 @@ export type AppErrorKind =
   | 'forbidden'
   | 'notFound'
   | 'server' // 5xx
+  | 'playback' // the server or the device cannot play this item
   | 'unknown';
 
 export class AppError extends Error {
