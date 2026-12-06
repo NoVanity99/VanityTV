@@ -475,6 +475,25 @@ function Player({ item, startSeconds }: { item: MediaItem; startSeconds: number 
     else leavePlayer();
   };
 
+  // Keep the screen from dimming while a video is playing (matters on phones).
+  useEffect(() => {
+    const wakeLock = (navigator as { wakeLock?: { request: (type: 'screen') => Promise<{ release: () => Promise<void> }> } }).wakeLock;
+    if (paused || !wakeLock) return;
+    let released = false;
+    let lock: { release: () => Promise<void> } | null = null;
+    wakeLock.request('screen').then(
+      (sentinel) => {
+        if (released) void sentinel.release().catch(() => undefined);
+        else lock = sentinel;
+      },
+      () => undefined,
+    );
+    return () => {
+      released = true;
+      if (lock) void lock.release().catch(() => undefined);
+    };
+  }, [paused]);
+
   // Count down to the next episode.
   useEffect(() => {
     if (upNext === null) return;

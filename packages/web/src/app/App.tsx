@@ -1,6 +1,5 @@
 import { useEffect } from 'react';
 import type { UserSummary } from '@vanitytv/core';
-import { ConnectScreen } from '../screens/ConnectScreen';
 import { HomeScreen } from '../screens/HomeScreen';
 import { ItemScreen } from '../screens/ItemScreen';
 import { LibraryScreen } from '../screens/LibraryScreen';
@@ -9,6 +8,7 @@ import { SearchScreen } from '../screens/SearchScreen';
 import { SignInScreen } from '../screens/SignInScreen';
 import { StartingScreen, UnreachableScreen } from '../screens/StatusScreens';
 import { EmptyState } from '../components/States';
+import { UpdatePrompt } from '../components/UpdatePrompt';
 import { focusFirst } from '../focus/navigation';
 import { client, useSession } from './client';
 import { href, isReturning, restoreScreen, useRoute } from './router';
@@ -17,6 +17,16 @@ import { Shell } from './Shell';
 let started = false;
 
 export function App() {
+  const { segments } = useRoute();
+  return (
+    <>
+      <Session />
+      <UpdatePrompt paused={segments[0] === 'play'} />
+    </>
+  );
+}
+
+function Session() {
   const session = useSession();
 
   useEffect(() => {
@@ -29,9 +39,9 @@ export function App() {
 
   switch (session.status) {
     case 'starting':
-      return <StartingScreen />;
+    // The server is built in, so there is never one to ask for.
     case 'needsServer':
-      return <ConnectScreen />;
+      return <StartingScreen />;
     case 'needsSignIn':
       return <SignInScreen server={session.server} sessionExpired={session.notice === 'sessionExpired'} />;
     case 'unreachable':

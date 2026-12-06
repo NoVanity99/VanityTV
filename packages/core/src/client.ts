@@ -15,6 +15,11 @@ export interface VanityClientOptions {
   identity: ClientIdentity;
   /** Page protocol on the web ("https:"), used to detect mixed content. */
   pageProtocol?: string;
+  /**
+   * For apps built for one server: its address. The client connects to it by
+   * itself and never reports 'needsServer'.
+   */
+  fixedServer?: string;
   requestTimeoutMs?: number;
   /** Override the HTTP layer (tests). */
   http?: AxiosInstance;
@@ -47,6 +52,11 @@ function isStoredSession(value: unknown): value is StoredSession {
   );
 }
 
+function sameAddress(a: string, b: string): boolean {
+  const tidy = (value: string) => value.trim().replace(/\/+$/, '').toLowerCase();
+  return tidy(a) === tidy(b);
+}
+
 interface UserDtoLike {
   Id?: string;
   Name?: string | null;
@@ -77,6 +87,7 @@ export class VanityClient {
   private readonly storage: KeyValueStorage;
   private readonly identity: ClientIdentity;
   private readonly pageProtocol?: string;
+  private readonly fixedServer?: string;
   private readonly http: AxiosInstance;
   private readonly listeners = new Set<Listener>();
   private sdk: Jellyfin | null = null;
@@ -87,6 +98,7 @@ export class VanityClient {
     this.storage = options.storage;
     this.identity = options.identity;
     this.pageProtocol = options.pageProtocol;
+    this.fixedServer = options.fixedServer?.trim() || undefined;
     this.http = options.http ?? axios.create({ timeout: options.requestTimeoutMs ?? 15000 });
 
     // Any authenticated call can discover that the token was revoked or
@@ -131,6 +143,16 @@ export class VanityClient {
     this.setState({ status: 'starting' });
 
     const server = await readJson(this.storage, STORAGE_KEYS.server, isServerInfo);
+    if (this.fixedServer && (!server || !sameAddress(server.address, this.fixedServer))) {
+      try {
+        // Leaves the client in 'needsSignIn' for the fixed server.
+        await this.connect(this.fixedServer);
+        return this.state;
+      } catch (error) {
+        const placeholder: ServerInfo = { address: this.fixedServer, id: '', name: '', version: '' };
+        return this.setState({ status: 'unreachable', server: placeholder, error: toAppError(error) });
+      }
+    }
     if (!server) {
       this.currentApi = null;
       return this.setState({ status: 'needsServer' });
@@ -251,7 +273,7 @@ export class VanityClient {
   }
 
   private requireServer(): ServerInfo {
-    if (this.state.status === 'starting' || this.state.status === 'needsServer') {
+    if (this.state.status === 'starting' || this.state.status === 'needsServer' || !this.state.server.id) {
       throw new AppError('unknown', 'Connect to a server first.');
     }
     return this.state.server;

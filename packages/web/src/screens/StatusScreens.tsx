@@ -27,13 +27,9 @@ export function UnreachableScreen({ server, error }: { server: ServerInfo; error
         <strong>{text.title}</strong>
         {text.detail ? <p>{text.detail}</p> : null}
       </div>
-      <p className="muted">You are still signed in. Nothing has been lost.</p>
       <div className="actions">
         <Button variant="primary" onClick={() => void client.start()} data-autofocus>
           Try again
-        </Button>
-        <Button variant="quiet" onClick={() => void client.forgetServer()}>
-          Change server
         </Button>
       </div>
     </AuthLayout>

@@ -161,3 +161,48 @@ describe('VanityClient', () => {
     expect(seen).toEqual(['starting', 'needsServer', 'needsSignIn']);
   });
 });
+
+describe('fixed server', () => {
+  function fixedSetup(handler: Handler = happyServer, storage = new MemoryStorage()) {
+    const { http, requests } = fakeHttp(handler);
+    const client = new VanityClient({ storage, identity, http, fixedServer: `${ADDRESS}/` });
+    return { client, storage, requests };
+  }
+
+  it('connects by itself and asks for sign-in', async () => {
+    const { client } = fixedSetup();
+    const state = await client.start();
+    expect(state.status).toBe('needsSignIn');
+    if (state.status === 'needsSignIn') expect(state.server.address).toBe(ADDRESS);
+  });
+
+  it('keeps the session on later launches', async () => {
+    const storage = new MemoryStorage();
+    const first = fixedSetup(happyServer, storage);
+    await first.client.start();
+    await first.client.signIn('jordan', 'correct');
+    const second = fixedSetup(happyServer, storage);
+    expect((await second.client.start()).status).toBe('signedIn');
+    expect(second.requests.some((r) => r.url.endsWith('/System/Info/Public'))).toBe(false);
+  });
+
+  it('replaces a different remembered server', async () => {
+    const storage = new MemoryStorage();
+    const other = setup(happyServer, storage);
+    await other.client.start();
+    await other.client.connect('http://other.test:8096');
+    const { client } = fixedSetup(happyServer, storage);
+    const state = await client.start();
+    expect(state.status === 'needsSignIn' && state.server.address).toBe(ADDRESS);
+  });
+
+  it('reports unreachable, and can retry, when the server is down', async () => {
+    let up = false;
+    const { client } = fixedSetup((req) => (up ? happyServer(req) : { status: 503 }));
+    const state = await client.start();
+    expect(state.status).toBe('unreachable');
+    await expect(client.signIn('jordan', 'correct')).rejects.toThrow();
+    up = true;
+    expect((await client.start()).status).toBe('needsSignIn');
+  });
+});

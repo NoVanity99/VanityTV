@@ -1102,3 +1102,61 @@ html[data-input='keys'] .player-volume:focus .player-seek-track {
     display: none;
   }
 }
+
+/* ---------- Phones: keep clear of notches and system bars ---------- */
+/* Engines without env() ignore these declarations and keep the padding above. */
+
+.page {
+  padding-top: calc(1rem + env(safe-area-inset-top));
+  padding-bottom: calc(4rem + env(safe-area-inset-bottom));
+}
+.auth {
+  padding-top: calc(2rem + env(safe-area-inset-top));
+  padding-bottom: calc(2rem + env(safe-area-inset-bottom));
+}
+.player-top {
+  padding-top: calc(1.25rem + env(safe-area-inset-top));
+  padding-left: calc(3vw + env(safe-area-inset-left));
+  padding-right: calc(3vw + env(safe-area-inset-right));
+}
+.player-bottom {
+  padding-bottom: calc(1.25rem + env(safe-area-inset-bottom));
+  padding-left: calc(3vw + env(safe-area-inset-left));
+  padding-right: calc(3vw + env(safe-area-inset-right));
+}
+
+/* Dialog (update prompt) */
+.dialog-layer {
+  position: fixed;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  z-index: 100;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1.5rem;
+  background: rgba(5, 5, 8, 0.78);
+}
+.dialog {
+  width: 100%;
+  max-width: 28rem;
+  padding: 1.75rem;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+}
+.dialog h2 {
+  margin: 0 0 0.5rem;
+}
+.dialog-progress {
+  height: 0.4rem;
+  background: var(--line);
+  border-radius: 0.2rem;
+  overflow: hidden;
+}
+.dialog-progress > div {
+  height: 100%;
+  background: var(--accent);
+}
