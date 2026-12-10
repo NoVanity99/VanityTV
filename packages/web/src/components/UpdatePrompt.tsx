@@ -7,6 +7,17 @@ import { installUpdate, updateTarget } from '../platform/updater';
 import { Button } from './Button';
 
 const RECHECK_MS = 6 * 60 * 60 * 1000;
+const CHECK_EVENT = 'vanitytv:check-for-updates';
+
+/** True in the packaged apps, which can install updates; false in a browser tab. */
+export const canUpdate = (): boolean => updateTarget() !== null;
+
+/** Checks for a new version now and tells the user the result either way. */
+export function checkForUpdatesNow(): void {
+  window.dispatchEvent(new Event(CHECK_EVENT));
+}
+
+type ManualCheck = 'checking' | 'current' | 'failed';
 
 type Phase =
   | { step: 'offer' }
@@ -22,6 +33,8 @@ type Phase =
 export function UpdatePrompt({ paused }: { paused: boolean }) {
   const [update, setUpdate] = useState<AvailableUpdate | null>(null);
   const [dismissed, setDismissed] = useState<string | null>(null);
+  // Set while the user is waiting on a check they asked for.
+  const [manual, setManual] = useState<ManualCheck | null>(null);
 
   useEffect(() => {
     const target = updateTarget();
@@ -37,23 +50,41 @@ export function UpdatePrompt({ paused }: { paused: boolean }) {
         },
       );
     };
+    const checkNow = () => {
+      setManual('checking');
+      checkForUpdate({ repository: UPDATE_REPOSITORY, currentVersion: __APP_VERSION__, target }).then(
+        (found) => {
+          if (cancelled) return;
+          if (found) {
+            setUpdate(found);
+            setDismissed(null);
+            setManual(null);
+          } else {
+            setManual('current');
+          }
+        },
+        () => {
+          if (!cancelled) setManual('failed');
+        },
+      );
+    };
     check();
     const timer = window.setInterval(check, RECHECK_MS);
+    window.addEventListener(CHECK_EVENT, checkNow);
     return () => {
       cancelled = true;
       window.clearInterval(timer);
+      window.removeEventListener(CHECK_EVENT, checkNow);
     };
   }, []);
 
+  if (manual) return <CheckDialog state={manual} onClose={() => setManual(null)} />;
   if (!update || paused || dismissed === update.version) return null;
   return <UpdateDialog update={update} target={updateTarget()} onClose={() => setDismissed(update.version)} />;
 }
 
-function UpdateDialog({ update, target, onClose }: { update: AvailableUpdate; target: UpdateTarget | null; onClose: () => void }) {
-  const [phase, setPhase] = useState<Phase>({ step: 'offer' });
-  const busy = phase.step === 'downloading' || phase.step === 'installing';
-
-  // Remember where the user was so closing the dialog puts them back.
+/** Restores focus to where the user was when a dialog closes. */
+function useDialogFocus(): void {
   useEffect(() => {
     const previous = document.activeElement as HTMLElement | null;
     focusFirst();
@@ -62,6 +93,51 @@ function UpdateDialog({ update, target, onClose }: { update: AvailableUpdate; ta
       else focusFirst();
     };
   }, []);
+}
+
+function CheckDialog({ state, onClose }: { state: ManualCheck; onClose: () => void }) {
+  useDialogFocus();
+  // The buttons change with the result; move focus to the new main one.
+  useEffect(() => {
+    focusFirst();
+  }, [state]);
+  useBackHandler(() => {
+    onClose();
+    return true;
+  });
+  return (
+    <div className="dialog-layer">
+      <div className="dialog" role="dialog" aria-modal="true" aria-labelledby="check-title" data-focus-trap>
+        <h2 id="check-title">
+          {state === 'checking' ? 'Checking for updates…' : state === 'current' ? 'You’re up to date' : 'Could not check for updates'}
+        </h2>
+        <p className="muted" role="status">
+          {state === 'checking'
+            ? 'Looking for the latest version.'
+            : state === 'current'
+              ? `VanityTV ${__APP_VERSION__} is the latest version.`
+              : 'Check your internet connection and try again.'}
+        </p>
+        <div className="actions">
+          {state === 'failed' ? (
+            <Button variant="primary" onClick={checkForUpdatesNow} data-autofocus>
+              Try again
+            </Button>
+          ) : null}
+          <Button variant={state === 'failed' ? 'quiet' : 'primary'} onClick={onClose} data-autofocus={state === 'failed' ? undefined : true}>
+            {state === 'checking' ? 'Cancel' : 'Close'}
+          </Button>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function UpdateDialog({ update, target, onClose }: { update: AvailableUpdate; target: UpdateTarget | null; onClose: () => void }) {
+  const [phase, setPhase] = useState<Phase>({ step: 'offer' });
+  const busy = phase.step === 'downloading' || phase.step === 'installing';
+
+  useDialogFocus();
   useEffect(() => {
     focusFirst();
   }, [phase.step]);

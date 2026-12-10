@@ -1,6 +1,7 @@
 import { createContext, useContext, useEffect, useState, type ReactNode } from 'react';
 import { getLibraries, type Library, type UserSummary } from '@vanitytv/core';
 import { Button } from '../components/Button';
+import { canUpdate, checkForUpdatesNow } from '../components/UpdatePrompt';
 import { ErrorState, Loading } from '../components/States';
 import { useBackHandler } from '../focus/hooks';
 import { focusFirst } from '../focus/navigation';
@@ -75,6 +76,11 @@ export function Shell({ user, children }: { user: UserSummary; children: ReactNo
         </nav>
         <div className="topbar-actions">
           <span className="muted topbar-user">{user.name}</span>
+          {canUpdate() ? (
+            <Button variant="quiet" onClick={checkForUpdatesNow} title={`VanityTV ${__APP_VERSION__}`}>
+              Update
+            </Button>
+          ) : null}
           <Button
             variant="quiet"
             busy={signingOut}
