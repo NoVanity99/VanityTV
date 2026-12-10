@@ -1,4 +1,4 @@
-import type { ImageRef } from './items';
+import type { ImageRef, Person } from './items';
 
 export interface ImageOptions {
   /** Width in device pixels the image will be shown at; the server scales down to it. */
@@ -17,4 +17,10 @@ export function imageUrl(serverAddress: string, image: ImageRef, options: ImageO
     `${serverAddress}/Items/${encodeURIComponent(image.itemId)}/Images/${image.type}` +
     `?tag=${encodeURIComponent(image.tag)}&maxWidth=${width}&quality=${quality}`
   );
+}
+
+/** Portrait of a cast or crew member, or null when the server has none. */
+export function personImageUrl(serverAddress: string, person: Pick<Person, 'id' | 'imageTag'>, width: number): string | null {
+  if (!person.imageTag) return null;
+  return imageUrl(serverAddress, { itemId: person.id, type: 'Primary', tag: person.imageTag }, { width });
 }

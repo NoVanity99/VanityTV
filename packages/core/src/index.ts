@@ -13,11 +13,25 @@ export {
   type ImageRef,
   type MediaItem,
   type MediaItemType,
+  type Person,
   type UserState,
 } from './items';
 export { getEpisodes, getItem, getNextEpisode, getSeasons, pickSeason, setFavorite, setPlayed } from './details';
 export { EMPTY_SEARCH, MIN_SEARCH_LENGTH, hasResults, normalizeSearchTerm, search, type SearchResults } from './search';
-export { imageUrl, type ImageOptions } from './images';
+export { imageUrl, personImageUrl, type ImageOptions } from './images';
+export {
+  SEGMENT_LABELS,
+  activeSegment,
+  getFavorites,
+  getPersonItems,
+  getRandomItem,
+  getSimilar,
+  getSkipSegments,
+  mapSegments,
+  pickFeatured,
+  type SegmentKind,
+  type SkipSegment,
+} from './discover';
 export {
   DEFAULT_DIRECTION,
   LIBRARY_PAGE_SIZE,
@@ -40,3 +54,13 @@ export {
 } from './library';
 export { getContinueWatching, getNextUp, getRecentlyAdded } from './home';
 export * from './playback';
+export {
+  checkForUpdate,
+  parseRelease,
+  pickAsset,
+  type AvailableUpdate,
+  type ReleaseAsset,
+  type ReleaseInfo,
+  type UpdateCheckOptions,
+  type UpdateTarget,
+} from './updates';

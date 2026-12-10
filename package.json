@@ -9,6 +9,14 @@
     "build": "pnpm --filter @vanitytv/web build",
     "preview": "pnpm --filter @vanitytv/web preview",
     "typecheck": "pnpm -r typecheck",
-    "test": "pnpm -r test"
+    "test": "pnpm -r test",
+    "desktop": "pnpm --filter @vanitytv/desktop start",
+    "package:desktop": "pnpm --filter @vanitytv/desktop package"
+  },
+  "pnpm": {
+    "onlyBuiltDependencies": [
+      "electron",
+      "esbuild"
+    ]
   }
 }

@@ -1,7 +1,11 @@
 import { getLibraryApi } from '@jellyfin/sdk/lib/utils/api/library-api';
 import { getShowApi } from '@jellyfin/sdk/lib/utils/api/show-api';
 import { mapItem, type MediaItem } from './items';
+import type { ItemFields } from '@jellyfin/sdk/lib/generated-client/models';
 import { CARD_FIELDS, CARD_IMAGE_OPTIONS, itemKindFor, type ApiContext, type Library } from './library';
+
+// The home screen's featured banner shows a description.
+const HOME_FIELDS: ItemFields[] = [...CARD_FIELDS, 'Overview'];
 
 const images = () => ({ ...CARD_IMAGE_OPTIONS, enableImageTypes: [...CARD_IMAGE_OPTIONS.enableImageTypes] });
 
@@ -11,7 +15,7 @@ export async function getContinueWatching({ api, userId }: ApiContext, limit = 1
     userId,
     limit,
     mediaTypes: ['Video'],
-    fields: CARD_FIELDS,
+    fields: HOME_FIELDS,
     enableTotalRecordCount: false,
     ...images(),
   });
@@ -23,7 +27,7 @@ export async function getNextUp({ api, userId }: ApiContext, limit = 24): Promis
   const { data } = await getShowApi(api).getNextUp({
     userId,
     limit,
-    fields: CARD_FIELDS,
+    fields: HOME_FIELDS,
     // Episodes that are partly watched already appear under Continue Watching.
     enableResumable: false,
     enableRewatching: false,
@@ -40,7 +44,7 @@ export async function getRecentlyAdded({ api, userId }: ApiContext, library: Lib
     parentId: library.id,
     includeItemTypes: [itemKindFor(library.kind)],
     limit,
-    fields: CARD_FIELDS,
+    fields: HOME_FIELDS,
     // For TV libraries, return the series rather than each new episode.
     groupItems: true,
     ...images(),

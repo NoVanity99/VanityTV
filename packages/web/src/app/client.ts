@@ -1,5 +1,6 @@
 import { useSyncExternalStore } from 'react';
 import { VanityClient, type SessionState } from '@vanitytv/core';
+import { SERVER_URL } from './config';
 import { describeDevice } from '../platform/device';
 import { createWebStorage } from '../platform/storage';
 
@@ -12,6 +13,7 @@ export const client = new VanityClient({
     deviceName: describeDevice(),
   },
   pageProtocol: window.location.protocol,
+  fixedServer: SERVER_URL,
 });
 
 export function useSession(): SessionState {

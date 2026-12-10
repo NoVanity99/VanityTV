@@ -1,0 +1,20 @@
+{
+  "name": "@vanitytv/desktop",
+  "productName": "VanityTV",
+  "description": "VanityTV for Windows, macOS and Linux",
+  "author": "VanityTV",
+  "version": "0.1.0",
+  "private": true,
+  "main": "main.cjs",
+  "scripts": {
+    "copy-web": "node scripts/copy-web.mjs",
+    "start": "pnpm --filter @vanitytv/web build && pnpm copy-web && electron .",
+    "package": "pnpm --filter @vanitytv/web build && pnpm copy-web && electron-builder --publish never",
+    "typecheck": "node --check main.cjs && node --check preload.cjs && node --check updater.cjs",
+    "test": "node --check main.cjs && node --check preload.cjs && node --check updater.cjs"
+  },
+  "devDependencies": {
+    "electron": "45.6.1",
+    "electron-builder": "^26.18.0"
+  }
+}

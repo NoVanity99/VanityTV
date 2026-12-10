@@ -1,6 +1,7 @@
 import { createContext, useContext, useEffect, useState, type ReactNode } from 'react';
 import { getLibraries, type Library, type UserSummary } from '@vanitytv/core';
 import { Button } from '../components/Button';
+import { canUpdate, checkForUpdatesNow } from '../components/UpdatePrompt';
 import { ErrorState, Loading } from '../components/States';
 import { useBackHandler } from '../focus/hooks';
 import { focusFirst } from '../focus/navigation';
@@ -34,6 +35,19 @@ export function Shell({ user, children }: { user: UserSummary; children: ReactNo
     window.history.back();
   });
 
+  // "/" jumps to search, as on most sites, unless the user is typing.
+  useEffect(() => {
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key !== '/' || event.ctrlKey || event.metaKey || event.altKey) return;
+      const target = event.target as HTMLElement | null;
+      if (target && (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA')) return;
+      event.preventDefault();
+      navigate('/search');
+    };
+    document.addEventListener('keydown', onKey);
+    return () => document.removeEventListener('keydown', onKey);
+  }, []);
+
   const current = (path: string) => (route.path === path ? 'page' : undefined);
 
   return (
@@ -62,6 +76,11 @@ export function Shell({ user, children }: { user: UserSummary; children: ReactNo
         </nav>
         <div className="topbar-actions">
           <span className="muted topbar-user">{user.name}</span>
+          {canUpdate() ? (
+            <Button variant="quiet" onClick={checkForUpdatesNow} title={`VanityTV ${__APP_VERSION__}`}>
+              Update
+            </Button>
+          ) : null}
           <Button
             variant="quiet"
             busy={signingOut}

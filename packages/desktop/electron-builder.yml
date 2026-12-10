@@ -1,0 +1,38 @@
+appId: com.novanity.vanitytv
+productName: VanityTV
+executableName: VanityTV
+electronVersion: 45.6.1
+directories:
+  output: release
+  buildResources: build
+files:
+  - main.cjs
+  - preload.cjs
+  - updater.cjs
+  - web/**
+asar: true
+artifactName: VanityTV-${version}-${os}-${arch}.${ext}
+
+win:
+  target:
+    - target: nsis
+      arch: [x64]
+nsis:
+  oneClick: true
+  perMachine: false
+
+mac:
+  category: public.app-category.video
+  target:
+    - target: dmg
+      arch: [arm64, x64]
+  # No Apple Developer ID: sign ad hoc so Apple Silicon Macs will run it.
+  identity: "-"
+  hardenedRuntime: false
+  gatekeeperAssess: false
+
+linux:
+  category: AudioVideo
+  target:
+    - target: AppImage
+      arch: [x64]

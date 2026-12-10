@@ -1,14 +1,15 @@
 import { useEffect } from 'react';
 import type { UserSummary } from '@vanitytv/core';
-import { ConnectScreen } from '../screens/ConnectScreen';
 import { HomeScreen } from '../screens/HomeScreen';
 import { ItemScreen } from '../screens/ItemScreen';
 import { LibraryScreen } from '../screens/LibraryScreen';
+import { PersonScreen } from '../screens/PersonScreen';
 import { PlayerScreen } from '../screens/PlayerScreen';
 import { SearchScreen } from '../screens/SearchScreen';
 import { SignInScreen } from '../screens/SignInScreen';
 import { StartingScreen, UnreachableScreen } from '../screens/StatusScreens';
 import { EmptyState } from '../components/States';
+import { UpdatePrompt } from '../components/UpdatePrompt';
 import { focusFirst } from '../focus/navigation';
 import { client, useSession } from './client';
 import { href, isReturning, restoreScreen, useRoute } from './router';
@@ -17,6 +18,16 @@ import { Shell } from './Shell';
 let started = false;
 
 export function App() {
+  const { segments } = useRoute();
+  return (
+    <>
+      <Session />
+      <UpdatePrompt paused={segments[0] === 'play'} />
+    </>
+  );
+}
+
+function Session() {
   const session = useSession();
 
   useEffect(() => {
@@ -29,9 +40,9 @@ export function App() {
 
   switch (session.status) {
     case 'starting':
-      return <StartingScreen />;
+    // The server is built in, so there is never one to ask for.
     case 'needsServer':
-      return <ConnectScreen />;
+      return <StartingScreen />;
     case 'needsSignIn':
       return <SignInScreen server={session.server} sessionExpired={session.notice === 'sessionExpired'} />;
     case 'unreachable':
@@ -71,6 +82,7 @@ function SignedInRoutes() {
   // Keyed so each library/item gets fresh state.
   if (section === 'library' && id) return <LibraryScreen key={id} libraryId={id} />;
   if (section === 'item' && id) return <ItemScreen key={id} itemId={id} />;
+  if (section === 'person' && id) return <PersonScreen key={id} personId={id} />;
   if (section === 'search') return <SearchScreen />;
   return (
     <EmptyState title="Page not found">

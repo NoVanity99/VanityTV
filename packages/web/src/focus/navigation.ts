@@ -56,6 +56,12 @@ function focusables(): HTMLElement[] {
 function focusElement(el: HTMLElement): void {
   el.focus({ preventScroll: true });
   if (typeof el.scrollIntoView !== 'function') return;
+  // Things at the top of a page (the home banner) keep the page at the top,
+  // so the navigation bar stays in view, as long as they fit on screen there.
+  if (el.closest('[data-scroll-top]') && el.getBoundingClientRect().bottom + window.pageYOffset <= window.innerHeight) {
+    window.scrollTo(0, 0);
+    return;
+  }
   // Keep the focused item away from the screen edges so the user can always
   // see what comes next, in rows and in grids.
   try {
@@ -130,14 +136,18 @@ function onKeyDown(event: KeyboardEvent): void {
     BACK_KEYS.has(event.key) ||
     BACK_CODES.has(event.keyCode) ||
     (event.key === 'Backspace' && !isTextField(active));
-  if (isBack) {
-    for (let i = backHandlers.length - 1; i >= 0; i--) {
-      if ((backHandlers[i] as BackHandler)() !== false) {
-        event.preventDefault();
-        return;
-      }
-    }
+  if (isBack && goBack()) event.preventDefault();
+}
+
+/**
+ * Runs the newest Back handler that wants the event. Returns false when
+ * nothing handled it. Also called for hardware Back buttons (Android).
+ */
+export function goBack(): boolean {
+  for (let i = backHandlers.length - 1; i >= 0; i--) {
+    if ((backHandlers[i] as BackHandler)() !== false) return true;
   }
+  return false;
 }
 
 function onPointer(): void {

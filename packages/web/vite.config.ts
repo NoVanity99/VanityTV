@@ -21,7 +21,7 @@ export default defineConfig(({ mode }) => {
     base: './',
     envDir: repoRoot,
     plugins: [react()],
-    define: { __APP_VERSION__: JSON.stringify(pkg.version) },
+    define: { __APP_VERSION__: JSON.stringify(env.VANITYTV_VERSION || pkg.version) },
     build: { target, cssTarget: target },
   };
 });

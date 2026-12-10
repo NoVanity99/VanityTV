@@ -1,9 +1,10 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useTitle } from '../app/useTitle';
 import {
   DEFAULT_DIRECTION,
   getLibraryGenres,
   getLibraryPage,
+  getRandomItem,
   type Library,
   type LibraryQuery,
   type LibrarySort,
@@ -82,6 +83,19 @@ function LibraryGrid({ library }: { library: Library }) {
     return () => observer.disconnect();
   }, [canLoadMore, loadMore, list.items.length]);
 
+  const [picking, setPicking] = useState(false);
+  const surprise = () => {
+    if (picking) return;
+    setPicking(true);
+    getRandomItem(client.context, library).then(
+      (item) => {
+        setPicking(false);
+        if (item) navigate(`/item/${item.id}`);
+      },
+      () => setPicking(false),
+    );
+  };
+
   const filtered = query.show !== 'all' || query.genre !== null;
   const noun = library.kind === 'movies' ? 'movies' : 'shows';
   const genreOptions: MenuOption<string>[] = [
@@ -119,6 +133,9 @@ function LibraryGrid({ library }: { library: Library }) {
             onSelect={(genre) => update({ genre: genre || null })}
           />
         ) : null}
+        <Button busy={picking} onClick={surprise}>
+          ⚄ Surprise me
+        </Button>
       </div>
 
       {list.status === 'loading' ? (
