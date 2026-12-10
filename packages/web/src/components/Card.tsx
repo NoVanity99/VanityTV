@@ -1,10 +1,11 @@
 import { useState } from 'react';
-import { episodeLabel, imageUrl, type ImageRef, type MediaItem } from '@vanitytv/core';
+import { episodeLabel, imageUrl, personImageUrl, type ImageRef, type MediaItem, type Person } from '@vanitytv/core';
 import { client } from '../app/client';
-import { href } from '../app/router';
+import { buildPath, href } from '../app/router';
 
 export function Artwork({ image, width, alt }: { image: ImageRef | null; width: number; alt: string }) {
   const [failed, setFailed] = useState(false);
+  const [loaded, setLoaded] = useState(false);
   if (!image || failed) {
     return (
       <div className="card-fallback" aria-hidden="true">
@@ -16,8 +17,14 @@ export function Artwork({ image, width, alt }: { image: ImageRef | null; width: 
     <img
       src={imageUrl(client.api.basePath, image, { width })}
       alt=""
+      className={loaded ? 'art-loaded' : undefined}
       loading="lazy"
       decoding="async"
+      // Already-cached images can finish before React attaches onLoad.
+      ref={(img) => {
+        if (img && img.complete && img.naturalWidth > 0 && !loaded) setLoaded(true);
+      }}
+      onLoad={() => setLoaded(true)}
       onError={() => setFailed(true)}
     />
   );
@@ -82,5 +89,26 @@ function Progress({ percent }: { percent: number }) {
     <div className="progress" role="progressbar" aria-valuenow={percent} aria-valuemin={0} aria-valuemax={100} aria-label="Watched">
       <div style={{ width: `${percent}%` }} />
     </div>
+  );
+}
+
+/** Round portrait of a cast or crew member; opens what else they are in. */
+export function PersonCard({ person }: { person: Person }) {
+  const [failed, setFailed] = useState(false);
+  const src = failed ? null : personImageUrl(client.api.basePath, person, 240);
+  return (
+    <a className="card card-person" href={href(buildPath(`/person/${person.id}`, { name: person.name }))}>
+      <div className="card-art">
+        {src ? (
+          <img src={src} alt="" className="art-loaded" loading="lazy" decoding="async" onError={() => setFailed(true)} />
+        ) : (
+          <div className="card-fallback" aria-hidden="true">
+            {person.name.slice(0, 1).toUpperCase()}
+          </div>
+        )}
+      </div>
+      <div className="card-title">{person.name}</div>
+      {person.role ? <div className="card-sub">{person.role}</div> : null}
+    </a>
   );
 }

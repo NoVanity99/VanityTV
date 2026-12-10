@@ -2,8 +2,10 @@ import type { ReactNode } from 'react';
 import { useTitle } from '../app/useTitle';
 import {
   getContinueWatching,
+  getFavorites,
   getNextUp,
   getRecentlyAdded,
+  pickFeatured,
   type Library,
   type MediaItem,
 } from '@vanitytv/core';
@@ -11,6 +13,7 @@ import { client } from '../app/client';
 import { useFocusContent, useLibraries } from '../app/Shell';
 import { useAsync, type AsyncState } from '../app/useAsync';
 import { LandscapeCard, PosterCard } from '../components/Card';
+import { Hero } from '../components/Hero';
 import { Row } from '../components/Row';
 import { EmptyState, ErrorState } from '../components/States';
 
@@ -69,9 +72,17 @@ export function HomeScreen() {
   const resume = useAsync(() => getContinueWatching(client.context), 'resume');
   const nextUp = useAsync(() => getNextUp(client.context), 'nextUp');
 
+  const favorites = useAsync(() => getFavorites(client.context), 'favorites');
+  const firstLibrary = libraries[0];
+  const newest = useAsync(
+    () => (firstLibrary ? getRecentlyAdded(client.context, firstLibrary) : Promise.resolve([])),
+    `featured:${firstLibrary?.id ?? ''}`,
+  );
+
   const hasResume = resume.status === 'ready' && resume.data.length > 0;
   const hasNextUp = nextUp.status === 'ready' && nextUp.data.length > 0;
-  const topSettled = resume.status !== 'loading' && nextUp.status !== 'loading';
+  const topSettled = resume.status !== 'loading' && nextUp.status !== 'loading' && newest.status !== 'loading';
+  const featured = topSettled ? pickFeatured(resume.data ?? [], nextUp.data ?? [], newest.data ?? []) : null;
   useFocusContent(topSettled);
 
   if (libraries.length === 0) {
@@ -85,10 +96,12 @@ export function HomeScreen() {
   return (
     <>
       <h1 className="visually-hidden">Home</h1>
-      <HomeRow title="Continue watching" state={resume} landscape autoFocus />
-      <HomeRow title="Next up" state={nextUp} landscape autoFocus={!hasResume} />
+      {featured ? <Hero item={featured} /> : topSettled ? null : <div className="hero hero-loading" aria-hidden="true" />}
+      <HomeRow title="Continue watching" state={resume} landscape autoFocus={!featured} />
+      <HomeRow title="Next up" state={nextUp} landscape autoFocus={!featured && !hasResume} />
+      <HomeRow title="My favorites" state={favorites} autoFocus={false} />
       {libraries.map((library, index) => (
-        <RecentlyAdded key={library.id} library={library} autoFocus={topSettled && !hasResume && !hasNextUp && index === 0} />
+        <RecentlyAdded key={library.id} library={library} autoFocus={topSettled && !featured && !hasResume && !hasNextUp && index === 0} />
       ))}
     </>
   );

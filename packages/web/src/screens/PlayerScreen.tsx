@@ -5,9 +5,12 @@ import {
   MAX_FALLBACK_LEVEL,
   PlaybackReporter,
   episodeLabel,
+  SEGMENT_LABELS,
+  activeSegment,
   formatPosition,
   getEpisodeAfter,
   getItem,
+  getSkipSegments,
   negotiatePlayback,
   secondsToTicks,
   subtitleChangeNeedsReload,
@@ -40,6 +43,15 @@ import { getCapabilities } from '../platform/capabilities';
 const HIDE_CONTROLS_MS = 3500;
 const SEEK_COMMIT_MS = 350;
 const UP_NEXT_SECONDS = 10;
+
+const SPEED_OPTIONS: MenuOption<string>[] = [
+  { value: '0.5', label: '0.5×' },
+  { value: '0.75', label: '0.75×' },
+  { value: '1', label: 'Normal' },
+  { value: '1.25', label: '1.25×' },
+  { value: '1.5', label: '1.5×' },
+  { value: '2', label: '2×' },
+];
 const VOLUME_KEY = 'vanitytv.volume';
 
 function leavePlayer(): void {
@@ -116,6 +128,8 @@ function Player({ item, startSeconds }: { item: MediaItem; startSeconds: number 
   const [subtitleIndex, setSubtitleIndex] = useState<number | null>(null);
   const [subtitleSrc, setSubtitleSrc] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
+  const [speed, setSpeed] = useState(1);
+  const segments = useAsync(() => getSkipSegments(client.context, item.id), `segments:${item.id}`);
   /** Position being previewed while seeking, before it is applied. */
   const [scrub, setScrub] = useState<number | null>(null);
   /** Seconds until the next episode starts, while the prompt is showing. */
@@ -225,6 +239,8 @@ function Player({ item, startSeconds }: { item: MediaItem; startSeconds: number 
       }
     };
     const onLoadedMetadata = () => {
+      // A new stream starts at normal speed; keep the viewer's choice.
+      video.playbackRate = speedRef.current;
       if (startAt > 0 && Math.abs(video.currentTime - startAt) > 1) video.currentTime = startAt;
     };
     video.addEventListener('loadedmetadata', onLoadedMetadata);
@@ -506,6 +522,18 @@ function Player({ item, startSeconds }: { item: MediaItem; startSeconds: number 
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [upNext]);
 
+  const speedRef = useRef(speed);
+  speedRef.current = speed;
+  const chooseSpeed = (value: number) => {
+    setSpeed(value);
+    if (videoRef.current) videoRef.current.playbackRate = value;
+  };
+
+  const skippable = plan && !error && upNext === null ? activeSegment(segments.data ?? [], time) : null;
+  const skipSegment = () => {
+    if (skippable) seekTo(skippable.endSeconds);
+  };
+
   // ----- Keyboard and remote -----
 
   const keyHandler = useRef<(event: KeyboardEvent) => void>(() => undefined);
@@ -537,9 +565,12 @@ function Player({ item, startSeconds }: { item: MediaItem; startSeconds: number 
     if (key === 'k' || (key === ' ' && !onControl)) return consume(togglePlay);
     if (key === 'f') return consume(toggleFullscreen);
     if (key === 'm') return consume(toggleMute);
+    if (key === 's' && skippable) return consume(skipSegment);
 
     // With the controls hidden the remote drives playback directly.
     if (!wasVisible) {
+      // The Skip button is the only thing on screen, so OK presses it.
+      if ((key === 'Enter' || keyCode === 13) && skippable) return consume(skipSegment);
       if (key === 'Enter' || keyCode === 13) return consume(togglePlay);
       if (key === 'ArrowLeft' || keyCode === 37) return consume(() => seekBy(-10));
       if (key === 'ArrowRight' || keyCode === 39) return consume(() => seekBy(10));
@@ -671,6 +702,12 @@ function Player({ item, startSeconds }: { item: MediaItem; startSeconds: number 
         </div>
       ) : null}
 
+      {skippable ? (
+        <button type="button" className="btn btn-secondary player-skip" onClick={skipSegment}>
+          {SEGMENT_LABELS[skippable.kind]} ⏭
+        </button>
+      ) : null}
+
       {error ? (
         <div className="player-message">
           <ErrorState
@@ -763,6 +800,14 @@ function Player({ item, startSeconds }: { item: MediaItem; startSeconds: number 
 
               <div className="player-spacer" />
 
+              <Menu
+                label="Speed"
+                value={String(speed)}
+                options={SPEED_OPTIONS}
+                onSelect={(value) => chooseSpeed(Number(value))}
+                placement="up"
+                align="right"
+              />
               {audioOptions.length > 1 && tracks?.audioIndex != null ? (
                 <Menu
                   label="Audio"

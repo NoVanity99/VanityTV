@@ -56,6 +56,12 @@ function focusables(): HTMLElement[] {
 function focusElement(el: HTMLElement): void {
   el.focus({ preventScroll: true });
   if (typeof el.scrollIntoView !== 'function') return;
+  // Things at the top of a page (the home banner) keep the page at the top,
+  // so the navigation bar stays in view, as long as they fit on screen there.
+  if (el.closest('[data-scroll-top]') && el.getBoundingClientRect().bottom + window.pageYOffset <= window.innerHeight) {
+    window.scrollTo(0, 0);
+    return;
+  }
   // Keep the focused item away from the screen edges so the user can always
   // see what comes next, in rows and in grids.
   try {

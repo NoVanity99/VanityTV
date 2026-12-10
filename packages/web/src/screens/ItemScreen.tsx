@@ -8,6 +8,7 @@ import {
   getItem,
   getNextEpisode,
   getSeasons,
+  getSimilar,
   imageUrl,
   pickSeason,
   setFavorite,
@@ -22,7 +23,8 @@ import { buildPath, href, navigate, useRoute } from '../app/router';
 import { useFocusContent } from '../app/Shell';
 import { useAsync } from '../app/useAsync';
 import { Button } from '../components/Button';
-import { Artwork } from '../components/Card';
+import { Artwork, PersonCard, PosterCard } from '../components/Card';
+import { Row } from '../components/Row';
 import { ErrorNotice } from '../components/ErrorNotice';
 import { EmptyState, ErrorState, Loading } from '../components/States';
 
@@ -113,7 +115,28 @@ function ItemDetail({ initial }: { initial: MediaItem }) {
         </div>
       </div>
       {isSeries ? <Seasons series={item} nextEpisode={next.data ?? null} version={version} /> : null}
+      {item.people.length > 0 ? (
+        <Row title={isEpisode ? 'Cast' : 'Cast & crew'}>
+          {item.people.map((person) => (
+            <PersonCard key={person.id} person={person} />
+          ))}
+        </Row>
+      ) : null}
+      {isEpisode ? null : <Similar itemId={item.id} />}
     </article>
+  );
+}
+
+function Similar({ itemId }: { itemId: string }) {
+  const similar = useAsync(() => getSimilar(client.context, itemId), `similar:${itemId}`);
+  // Extra, not essential: stay out of the way while loading or on failure.
+  if (similar.status !== 'ready' || similar.data.length === 0) return null;
+  return (
+    <Row title="More like this">
+      {similar.data.map((item) => (
+        <PosterCard key={item.id} item={item} />
+      ))}
+    </Row>
   );
 }
 

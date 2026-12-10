@@ -43,6 +43,16 @@ export interface MediaItem {
   /** Landscape artwork: episode still, thumb or backdrop. */
   landscape: ImageRef | null;
   backdrop: ImageRef | null;
+  /** Cast and crew, in billing order. Only filled in on detail requests. */
+  people: Person[];
+}
+
+export interface Person {
+  id: string;
+  name: string;
+  /** Character played, or the job ("Director"). */
+  role: string | null;
+  imageTag: string | null;
 }
 
 const KNOWN_TYPES: readonly MediaItemType[] = ['Movie', 'Series', 'Season', 'Episode', 'BoxSet', 'Folder'];
@@ -71,6 +81,21 @@ export function mapUserState(userData: UserItemDataDto | null | undefined): User
 
 function ref(itemId: string | null | undefined, type: ImageRef['type'], tag: string | null | undefined): ImageRef | null {
   return itemId && tag ? { itemId, type, tag } : null;
+}
+
+const MAX_PEOPLE = 20;
+
+function mapPeople(people: BaseItemDto['People']): Person[] {
+  const seen = new Set<string>();
+  const result: Person[] = [];
+  for (const person of people ?? []) {
+    if (!person.Id || !person.Name || seen.has(person.Id)) continue;
+    seen.add(person.Id);
+    const job = person.Type && person.Type !== 'Actor' && person.Type !== 'GuestStar' ? person.Type : null;
+    result.push({ id: person.Id, name: person.Name, role: person.Role || job, imageTag: person.PrimaryImageTag ?? null });
+    if (result.length === MAX_PEOPLE) break;
+  }
+  return result;
 }
 
 export function mapItem(dto: BaseItemDto): MediaItem {
@@ -114,6 +139,7 @@ export function mapItem(dto: BaseItemDto): MediaItem {
         ? (ownPrimary ?? parentThumb ?? backdrop)
         : (ownThumb ?? backdrop ?? parentThumb),
     backdrop,
+    people: mapPeople(dto.People),
   };
 }
 

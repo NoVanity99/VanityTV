@@ -34,6 +34,19 @@ export function Shell({ user, children }: { user: UserSummary; children: ReactNo
     window.history.back();
   });
 
+  // "/" jumps to search, as on most sites, unless the user is typing.
+  useEffect(() => {
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key !== '/' || event.ctrlKey || event.metaKey || event.altKey) return;
+      const target = event.target as HTMLElement | null;
+      if (target && (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA')) return;
+      event.preventDefault();
+      navigate('/search');
+    };
+    document.addEventListener('keydown', onKey);
+    return () => document.removeEventListener('keydown', onKey);
+  }, []);
+
   const current = (path: string) => (route.path === path ? 'page' : undefined);
 
   return (
