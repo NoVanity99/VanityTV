@@ -64,3 +64,17 @@ export {
   type UpdateCheckOptions,
   type UpdateTarget,
 } from './updates';
+export {
+  DOWNLOADS_STORAGE_KEY,
+  DownloadManager,
+  downloadFraction,
+  downloadUrl,
+  formatBytes,
+  getAllEpisodes,
+  type DownloadBackend,
+  type DownloadJob,
+  type DownloadManagerOptions,
+  type DownloadRecord,
+  type DownloadStatus,
+  type SeriesDownloadSummary,
+} from './downloads';

@@ -1,5 +1,6 @@
-import { useEffect } from 'react';
+import { useEffect, type ReactNode } from 'react';
 import type { UserSummary } from '@vanitytv/core';
+import { DownloadsScreen } from '../screens/DownloadsScreen';
 import { HomeScreen } from '../screens/HomeScreen';
 import { ItemScreen } from '../screens/ItemScreen';
 import { LibraryScreen } from '../screens/LibraryScreen';
@@ -10,9 +11,12 @@ import { SignInScreen } from '../screens/SignInScreen';
 import { StartingScreen, UnreachableScreen } from '../screens/StatusScreens';
 import { EmptyState } from '../components/States';
 import { UpdatePrompt } from '../components/UpdatePrompt';
+import { useBackHandler } from '../focus/hooks';
 import { focusFirst } from '../focus/navigation';
+import { downloads, useDownloads } from '../platform/downloads';
+import { Button } from '../components/Button';
 import { client, useSession } from './client';
-import { href, isReturning, restoreScreen, useRoute } from './router';
+import { href, isReturning, navigate, restoreScreen, useRoute } from './router';
 import { Shell } from './Shell';
 
 let started = false;
@@ -46,10 +50,40 @@ function Session() {
     case 'needsSignIn':
       return <SignInScreen server={session.server} sessionExpired={session.notice === 'sessionExpired'} />;
     case 'unreachable':
-      return <UnreachableScreen server={session.server} error={session.error} />;
+      return <Offline fallback={<UnreachableScreen server={session.server} error={session.error} />} />;
     case 'signedIn':
       return <SignedIn user={session.user} />;
   }
+}
+
+/**
+ * Without the server, downloaded videos can still be browsed and played.
+ * Everything else shows `fallback` (the "can't reach your server" screen).
+ */
+function Offline({ fallback }: { fallback: ReactNode }) {
+  const { segments } = useRoute();
+  const [section, id] = segments;
+  useDownloads();
+  if (section === 'play' && id && downloads?.completed(id)) return <PlayerScreen key={id} itemId={id} offline />;
+  if (section === 'downloads' && downloads) return <OfflineDownloads />;
+  return <>{fallback}</>;
+}
+
+function OfflineDownloads() {
+  useBackHandler(() => navigate('/', { replace: true }));
+  return (
+    <div className="page">
+      <div className="offline-bar">
+        <p>
+          <strong>You’re offline.</strong> <span className="muted">Only downloaded videos are available.</span>
+        </p>
+        <Button onClick={() => void client.start()}>Reconnect</Button>
+      </div>
+      <main>
+        <DownloadsScreen />
+      </main>
+    </div>
+  );
 }
 
 function SignedIn({ user }: { user: UserSummary }) {
@@ -84,6 +118,7 @@ function SignedInRoutes() {
   if (section === 'item' && id) return <ItemScreen key={id} itemId={id} />;
   if (section === 'person' && id) return <PersonScreen key={id} personId={id} />;
   if (section === 'search') return <SearchScreen />;
+  if (section === 'downloads') return <DownloadsScreen />;
   return (
     <EmptyState title="Page not found">
       <p className="muted">{path}</p>

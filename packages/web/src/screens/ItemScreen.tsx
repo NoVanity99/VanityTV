@@ -23,6 +23,7 @@ import { buildPath, href, navigate, useRoute } from '../app/router';
 import { useFocusContent } from '../app/Shell';
 import { useAsync } from '../app/useAsync';
 import { Button } from '../components/Button';
+import { DownloadButton } from '../components/DownloadButton';
 import { Artwork, PersonCard, PosterCard } from '../components/Card';
 import { Row } from '../components/Row';
 import { ErrorNotice } from '../components/ErrorNotice';
@@ -213,6 +214,7 @@ function Actions({
         >
           {item.favorite ? '♥ Favorite' : '♡ Favorite'}
         </Button>
+        <DownloadButton item={item} />
       </div>
       <ErrorNotice error={error} />
     </>

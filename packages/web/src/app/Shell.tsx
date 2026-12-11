@@ -5,6 +5,7 @@ import { canUpdate, checkForUpdatesNow } from '../components/UpdatePrompt';
 import { ErrorState, Loading } from '../components/States';
 import { useBackHandler } from '../focus/hooks';
 import { focusFirst } from '../focus/navigation';
+import { downloads } from '../platform/downloads';
 import { exitApp } from '../platform/tv';
 import { client } from './client';
 import { href, navigate, restoreScreen, useRoute } from './router';
@@ -73,6 +74,11 @@ export function Shell({ user, children }: { user: UserSummary; children: ReactNo
           <a className="nav-link" href={href('/search')} aria-current={current('/search')}>
             Search
           </a>
+          {downloads ? (
+            <a className="nav-link" href={href('/downloads')} aria-current={current('/downloads')}>
+              Downloads
+            </a>
+          ) : null}
         </nav>
         <div className="topbar-actions">
           <span className="muted topbar-user">{user.name}</span>

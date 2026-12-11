@@ -4,6 +4,7 @@ import { App } from './app/App';
 import { ErrorBoundary } from './app/ErrorBoundary';
 import { installRouter } from './app/router';
 import { installNavigation } from './focus/navigation';
+import { initDownloads } from './platform/downloads';
 import { installNativeBack, registerTvKeys } from './platform/tv';
 import './styles/global.css';
 
@@ -13,10 +14,13 @@ installNavigation();
 registerTvKeys();
 installNativeBack();
 
-createRoot(document.getElementById('root') as HTMLElement).render(
-  <StrictMode>
-    <ErrorBoundary>
-      <App />
-    </ErrorBoundary>
-  </StrictMode>,
-);
+// The list of downloads decides what the first screen can offer when offline.
+void initDownloads().then(() => {
+  createRoot(document.getElementById('root') as HTMLElement).render(
+    <StrictMode>
+      <ErrorBoundary>
+        <App />
+      </ErrorBoundary>
+    </StrictMode>,
+  );
+});

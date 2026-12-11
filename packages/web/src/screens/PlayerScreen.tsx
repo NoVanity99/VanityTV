@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState, type KeyboardEvent as ReactKe
 import { useTitle } from '../app/useTitle';
 import {
   AppError,
+  toAppError,
   MAX_FALLBACK_LEVEL,
   PlaybackReporter,
   episodeLabel,
@@ -39,6 +40,7 @@ import { ErrorState } from '../components/States';
 import { useBackHandler } from '../focus/hooks';
 import { focusFirst } from '../focus/navigation';
 import { getCapabilities } from '../platform/capabilities';
+import { downloads } from '../platform/downloads';
 
 const HIDE_CONTROLS_MS = 3500;
 const SEEK_COMMIT_MS = 350;
@@ -59,15 +61,19 @@ function leavePlayer(): void {
   else navigate('/', { replace: true });
 }
 
-export function PlayerScreen({ itemId }: { itemId: string }) {
+export function PlayerScreen({ itemId, offline = false }: { itemId: string; offline?: boolean }) {
   const fromStart = useRoute().query.start === '0';
-  const item = useAsync(() => getItem(client.context, itemId), `play:${itemId}`);
+  // Offline there is no server to ask: use what was saved with the download.
+  const item = useAsync(async () => {
+    const saved = offline ? downloads?.completed(itemId) : null;
+    return saved ? saved.item : getItem(client.context, itemId);
+  }, `play:${offline ? 'offline:' : ''}${itemId}`);
   useEffect(() => {
     if (item.status === 'error') focusFirst();
   }, [item.status]);
 
   if (item.status === 'ready') {
-    return <Player item={item.data} startSeconds={fromStart ? 0 : ticksToSeconds(item.data.positionTicks)} />;
+    return <Player item={item.data} offline={offline} startSeconds={fromStart ? 0 : ticksToSeconds(item.data.positionTicks)} />;
   }
   return (
     <div className="player">
@@ -108,7 +114,28 @@ interface FullscreenDocument extends Document {
   webkitExitFullscreen?: () => void;
 }
 
-function Player({ item, startSeconds }: { item: MediaItem; startSeconds: number }) {
+/** A plan that plays a downloaded file straight from this device. */
+function localPlan(itemId: string): PlaybackPlan | null {
+  const record = downloads?.completed(itemId);
+  if (!downloads || !record) return null;
+  return {
+    itemId,
+    mediaSourceId: record.mediaSourceId,
+    playSessionId: null,
+    method: 'DirectPlay',
+    url: downloads.fileUrl(record),
+    isHls: false,
+    level: 0,
+    runtimeTicks: null,
+    container: null,
+    audioTracks: [],
+    audioIndex: null,
+    subtitleTracks: [],
+    subtitleIndex: null,
+  };
+}
+
+function Player({ item, startSeconds, offline }: { item: MediaItem; startSeconds: number; offline: boolean }) {
   const rootRef = useRef<HTMLDivElement>(null);
   const videoRef = useRef<HTMLVideoElement>(null);
   const trackRef = useRef<HTMLTrackElement>(null);
@@ -129,14 +156,19 @@ function Player({ item, startSeconds }: { item: MediaItem; startSeconds: number 
   const [subtitleSrc, setSubtitleSrc] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
   const [speed, setSpeed] = useState(1);
-  const segments = useAsync(() => getSkipSegments(client.context, item.id), `segments:${item.id}`);
+  const [local, setLocal] = useState(false);
+  const segments = useAsync(async () => (offline ? [] : getSkipSegments(client.context, item.id)), `segments:${item.id}`);
   /** Position being previewed while seeking, before it is applied. */
   const [scrub, setScrub] = useState<number | null>(null);
   /** Seconds until the next episode starts, while the prompt is showing. */
   const [upNext, setUpNext] = useState<number | null>(null);
 
   const next = useAsync(
-    () => (item.type === 'Episode' ? getEpisodeAfter(client.context, item) : Promise.resolve(null)),
+    async () => {
+      if (item.type !== 'Episode') return null;
+      if (offline) return downloads?.nextDownloadedEpisode(item)?.item ?? null;
+      return getEpisodeAfter(client.context, item);
+    },
     `after:${item.id}`,
   );
   const nextEpisode = next.data ?? null;
@@ -194,11 +226,24 @@ function Player({ item, startSeconds }: { item: MediaItem; startSeconds: number 
       setError(null);
       setBuffering(true);
       try {
-        const nextPlan = await negotiatePlayback(client.context, item.id, getCapabilities(), {
-          ...options,
-          level: session.failLevel,
-        });
+        let nextPlan = offline ? localPlan(item.id) : null;
+        let usingLocal = nextPlan !== null;
+        if (!nextPlan) {
+          try {
+            nextPlan = await negotiatePlayback(client.context, item.id, getCapabilities(), {
+              ...options,
+              level: session.failLevel,
+            });
+          } catch (e) {
+            // The connection dropped: fall back to the downloaded copy if there is one.
+            const kind = toAppError(e).kind;
+            nextPlan = kind === 'network' || kind === 'timeout' ? localPlan(item.id) : null;
+            if (!nextPlan) throw e;
+            usingLocal = true;
+          }
+        }
         if (loadId !== session.loadId) return;
+        setLocal(usingLocal);
         setSubtitleIndex(nextPlan.subtitleIndex);
         setPlan(nextPlan);
         setLastPlan(nextPlan);
@@ -206,7 +251,7 @@ function Player({ item, startSeconds }: { item: MediaItem; startSeconds: number 
         if (loadId === session.loadId) setError(e);
       }
     },
-    [item.id, session, stopReporting],
+    [item.id, offline, session, stopReporting],
   );
 
   useEffect(() => {
@@ -468,7 +513,7 @@ function Player({ item, startSeconds }: { item: MediaItem; startSeconds: number 
     setBuffering(false);
     if (!plan) return;
     session.live = true;
-    if (!session.reporter) {
+    if (!session.reporter && !offline) {
       session.reporter = new PlaybackReporter(client.context, plan);
       void session.reporter.start(snapshot());
     }
@@ -480,12 +525,15 @@ function Player({ item, startSeconds }: { item: MediaItem; startSeconds: number 
     session.position = video.currentTime;
     setTime(video.currentTime);
     void session.reporter?.update(snapshot());
+    // Offline the resume point lives with the download.
+    if (offline) downloads?.setPosition(item.id, secondsToTicks(video.currentTime));
   };
 
   const reportNow = () => void session.reporter?.update(snapshot(), true);
 
   const onEnded = async () => {
     if (duration > 0) session.position = duration;
+    if (offline) downloads?.setPosition(item.id, 0, true);
     await stopReporting();
     if (nextEpisode) setUpNext(UP_NEXT_SECONDS);
     else leavePlayer();
@@ -745,7 +793,7 @@ function Player({ item, startSeconds }: { item: MediaItem; startSeconds: number 
               {subtitle ? <div className="player-subtitle">{subtitle}</div> : null}
             </div>
             {plan ? (
-              <span className="player-method">{plan.method === 'Transcode' ? 'Transcoding' : 'Direct play'}</span>
+              <span className="player-method">{local ? 'Downloaded' : plan.method === 'Transcode' ? 'Transcoding' : 'Direct play'}</span>
             ) : null}
           </div>
 

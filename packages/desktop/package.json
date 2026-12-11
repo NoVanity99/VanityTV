@@ -10,8 +10,8 @@
     "copy-web": "node scripts/copy-web.mjs",
     "start": "pnpm --filter @vanitytv/web build && pnpm copy-web && electron .",
     "package": "pnpm --filter @vanitytv/web build && pnpm copy-web && electron-builder --publish never",
-    "typecheck": "node --check main.cjs && node --check preload.cjs && node --check updater.cjs",
-    "test": "node --check main.cjs && node --check preload.cjs && node --check updater.cjs"
+    "typecheck": "node --check main.cjs && node --check preload.cjs && node --check updater.cjs && node --check downloads.cjs",
+    "test": "node --check main.cjs && node --check preload.cjs && node --check updater.cjs && node --check downloads.cjs"
   },
   "devDependencies": {
     "electron": "45.6.1",
