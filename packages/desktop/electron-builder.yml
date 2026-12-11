@@ -9,6 +9,7 @@ files:
   - main.cjs
   - preload.cjs
   - updater.cjs
+  - downloads.cjs
   - web/**
 asar: true
 artifactName: VanityTV-${version}-${os}-${arch}.${ext}

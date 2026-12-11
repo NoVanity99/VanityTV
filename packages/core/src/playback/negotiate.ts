@@ -40,6 +40,8 @@ export interface PlaybackPlan {
   isHls: boolean;
   level: FallbackLevel;
   runtimeTicks: number | null;
+  /** File type of the original, e.g. "mkv", when the server reports one. */
+  container: string | null;
   audioTracks: AudioTrack[];
   /** Audio stream being played, or null when the file has no choice to make. */
   audioIndex: number | null;
@@ -154,6 +156,8 @@ export function planFromPlaybackInfo(info: PlaybackInfoResponse, ctx: PlanContex
     isHls,
     level: ctx.level,
     runtimeTicks: source.RunTimeTicks ?? null,
+    // The server may list several names for one format ("mov,mp4,m4a").
+    container: (source.Container ?? '').split(',')[0]?.trim().toLowerCase() || null,
     audioTracks: audioStreams.map((stream) => ({
       index: stream.Index as number,
       label: trackLabel(stream, `Audio ${stream.Index}`),

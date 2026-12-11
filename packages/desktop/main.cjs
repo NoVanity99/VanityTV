@@ -2,6 +2,7 @@
 // lives in the web app; this file only owns the window.
 const { app, BrowserWindow, Menu, shell } = require('electron');
 const path = require('node:path');
+const { installDownloadHandlers } = require('./downloads.cjs');
 const { installUpdaterHandlers } = require('./updater.cjs');
 
 const isMac = process.platform === 'darwin';
@@ -72,6 +73,7 @@ if (!app.requestSingleInstanceLock()) {
   app.whenReady().then(() => {
     buildMenu();
     installUpdaterHandlers();
+    installDownloadHandlers();
     createWindow();
     app.on('activate', () => {
       if (BrowserWindow.getAllWindows().length === 0) createWindow();

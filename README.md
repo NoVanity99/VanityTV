@@ -70,6 +70,14 @@ The version check is in `packages/core/src/updates.ts`; the repository it reads 
 
 The Android APK is signed with the key in `packages/android/android/app/vanitytv-release.jks` so each build installs over the last. The key is public with the repository: it is fine for sideloading, not for a store listing.
 
+### Offline downloads
+
+The desktop and Android apps can save a movie, an episode or a whole show and play it without the server (Download on a detail page, then the Downloads screen). A browser tab cannot store files, so the feature is hidden there.
+
+- `packages/core/src/downloads.ts` keeps the list and the queue and decides what to fetch: the original file when this device can play it, otherwise a copy the server converts to H.264/AAC MP4.
+- The shells only move bytes into files: `packages/desktop/downloads.cjs` (the app's data folder) and `DownloadsPlugin.java` in the Android project (app-specific storage, removed with the app).
+- Offline playback has no subtitle or audio-track choice, and progress made offline is kept on the device, not sent to the server.
+
 ### Server address
 
 The Jellyfin server address is built in (`packages/web/src/app/config.ts`); the app connects to it by itself. `VITE_SERVER_URL` in `.env.local` overrides it for development.
