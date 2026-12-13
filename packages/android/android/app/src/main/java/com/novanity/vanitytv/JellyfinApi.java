@@ -14,6 +14,8 @@ import org.json.JSONObject;
 final class JellyfinApi {
 
     private static final int TIMEOUT_MS = 15000;
+    /** Only tells the server's device list which client this is. */
+    private static final String CLIENT_VERSION = "1.0";
 
     private final AutoSession session;
 
@@ -27,7 +29,7 @@ final class JellyfinApi {
             "MediaBrowser Client=\"VanityTV Car\", Device=\"Android Auto\", DeviceId=\"" +
             session.deviceId.replace("\"", "") +
             "\", Version=\"" +
-            BuildConfig.VERSION_NAME +
+            CLIENT_VERSION +
             "\", Token=\"" +
             session.token.replace("\"", "") +
             "\""
