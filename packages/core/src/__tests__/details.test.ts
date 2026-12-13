@@ -116,7 +116,11 @@ describe('search', () => {
     expect(results.series).toEqual([]);
     expect(results.episodes.map((i) => i.id)).toEqual(['Episode-1']);
     expect(hasResults(results)).toBe(true);
-    expect(calls()).toHaveLength(3);
-    expect(calls().every((c) => /searchTerm=blade(%20|\+)runner/.test(c) && c.includes('recursive=true'))).toBe(true);
+    // Three item searches plus one for people.
+    expect(calls()).toHaveLength(4);
+    expect(calls().every((c) => /searchTerm=blade(%20|\+)runner/.test(c))).toBe(true);
+    expect(calls().filter((c) => c.includes('recursive=true'))).toHaveLength(3);
+    expect(calls().filter((c) => c.includes('/Persons'))).toHaveLength(1);
+    expect(results.people.map((p) => p.name)).toEqual(['Blade Runner']);
   });
 });

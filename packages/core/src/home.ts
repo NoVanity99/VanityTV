@@ -5,7 +5,7 @@ import type { ItemFields } from '@jellyfin/sdk/lib/generated-client/models';
 import { CARD_FIELDS, CARD_IMAGE_OPTIONS, itemKindFor, type ApiContext, type Library } from './library';
 
 // The home screen's featured banner shows a description.
-const HOME_FIELDS: ItemFields[] = [...CARD_FIELDS, 'Overview'];
+const HOME_FIELDS: ItemFields[] = [...CARD_FIELDS, 'Overview', 'Genres'];
 
 const images = () => ({ ...CARD_IMAGE_OPTIONS, enableImageTypes: [...CARD_IMAGE_OPTIONS.enableImageTypes] });
 

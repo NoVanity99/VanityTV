@@ -10,6 +10,7 @@ import {
   type MediaItem,
 } from '@vanitytv/core';
 import { client } from '../app/client';
+import { buildPath, href } from '../app/router';
 import { useSettings } from '../app/settings';
 import { useFocusContent, useLibraries } from '../app/Shell';
 import { useAsync, type AsyncState } from '../app/useAsync';
@@ -25,8 +26,10 @@ function HomeRow({
   state,
   landscape,
   autoFocus,
+  moreHref,
 }: {
   title: string;
+  moreHref?: string;
   state: RowState;
   landscape?: boolean;
   autoFocus: boolean;
@@ -54,7 +57,7 @@ function HomeRow({
   if (state.data.length === 0) return null;
   const Card = landscape ? LandscapeCard : PosterCard;
   return (
-    <Row title={title}>
+    <Row title={title} moreHref={moreHref}>
       {state.data.map((item, index) => (
         <Card key={item.id} item={item} autoFocus={autoFocus && index === 0} />
       ))}
@@ -64,7 +67,8 @@ function HomeRow({
 
 function RecentlyAdded({ library, autoFocus }: { library: Library; autoFocus: boolean }) {
   const state = useAsync(() => getRecentlyAdded(client.context, library), `latest:${library.id}`);
-  return <HomeRow title={`Recently added in ${library.name}`} state={state} autoFocus={autoFocus} />;
+  const all = href(buildPath(`/library/${library.id}`, { sort: 'dateAdded' }));
+  return <HomeRow title={`Recently added in ${library.name}`} state={state} autoFocus={autoFocus} moreHref={all} />;
 }
 
 export function HomeScreen() {

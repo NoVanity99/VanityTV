@@ -38,6 +38,8 @@ export interface LibraryQuery {
   direction: SortDirection;
   show: WatchFilter;
   genre: string | null;
+  /** Only names starting with this letter; "#" means digits and symbols. */
+  letter: string | null;
 }
 
 export interface Page<T> {
@@ -57,7 +59,7 @@ export const DEFAULT_DIRECTION: Record<LibrarySort, SortDirection> = {
 };
 
 export function defaultLibraryQuery(library: Library): LibraryQuery {
-  return { libraryId: library.id, kind: library.kind, sort: 'name', direction: 'asc', show: 'all', genre: null };
+  return { libraryId: library.id, kind: library.kind, sort: 'name', direction: 'asc', show: 'all', genre: null, letter: null };
 }
 
 const SORT_FIELDS: Record<LibrarySort, ItemSortBy[]> = {
@@ -101,6 +103,8 @@ export function buildItemsRequest(query: LibraryQuery, userId: string, startInde
     sortOrder: sortBy.map((field): SortOrder => (field === 'SortName' && query.sort !== 'name' ? 'Ascending' : order)),
     filters: WATCH_FILTER_FLAGS[query.show],
     genres: query.genre ? [query.genre] : undefined,
+    nameStartsWith: query.letter && query.letter !== '#' ? query.letter : undefined,
+    nameLessThan: query.letter === '#' ? 'A' : undefined,
     startIndex,
     limit,
     fields: CARD_FIELDS,
@@ -152,3 +156,6 @@ export async function getLibraryGenres({ api, userId }: ApiContext, library: Pic
   });
   return (data.Items ?? []).map((genre) => genre.Name ?? '').filter(Boolean);
 }
+
+/** The choices of the A-Z jump bar. */
+export const LIBRARY_LETTERS: readonly string[] = ['#', ...'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('')];

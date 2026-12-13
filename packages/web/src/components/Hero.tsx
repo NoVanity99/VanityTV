@@ -27,6 +27,7 @@ export function Hero({ item }: { item: MediaItem }) {
         <p className="hero-kicker">{resuming ? 'Continue watching' : isEpisode ? 'Next up' : 'New on VanityTV'}</p>
         <h2 className="hero-title">{title}</h2>
         {meta.length > 0 ? <p className="detail-meta">{meta.join('  ·  ')}</p> : null}
+        {item.genres.length > 0 ? <p className="hero-genres">{item.genres.slice(0, 3).join('  ·  ')}</p> : null}
         {item.overview ? <p className="hero-overview">{item.overview}</p> : null}
         {resuming && item.progressPercent !== null ? (
           <div className="progress hero-progress">

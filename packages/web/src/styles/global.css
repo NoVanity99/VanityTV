@@ -1512,3 +1512,324 @@ html[data-input='keys'] .card:focus .card-art {
     background: var(--surface);
   }
 }
+
+/* ---------- Details and tidy-up ---------- */
+
+/* Slim, dark scrollbars on desktop instead of the bright system ones. */
+html {
+  scrollbar-color: var(--line) var(--bg);
+}
+::-webkit-scrollbar {
+  width: 0.65rem;
+  height: 0.65rem;
+}
+::-webkit-scrollbar-track {
+  background: var(--bg);
+}
+::-webkit-scrollbar-thumb {
+  background: var(--line);
+  border-radius: 1rem;
+  border: 0.15rem solid var(--bg);
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #45455a;
+}
+::selection {
+  background: rgba(201, 167, 255, 0.35);
+}
+
+.row {
+  margin-bottom: 2rem;
+}
+.row-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+}
+.row-more {
+  flex: none;
+  margin-left: 1rem;
+  padding: 0.15rem 0.5rem;
+  border-radius: 0.4rem;
+  color: var(--text-muted);
+  font-size: 0.9rem;
+  font-weight: 600;
+  text-decoration: none;
+}
+.row-more:hover,
+.row-more:focus {
+  color: var(--accent);
+}
+
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  list-style: none;
+  padding: 0;
+  margin: 0.6rem -0.25rem 0.4rem;
+}
+.chips > li {
+  display: flex;
+}
+.chip {
+  display: inline-block;
+  margin: 0.25rem;
+  padding: 0.3rem 0.8rem;
+  border: 0;
+  border-radius: 2rem;
+  background: var(--surface-raised);
+  color: var(--text);
+  font: inherit;
+  font-size: 0.85rem;
+  font-weight: 550;
+  line-height: 1.4;
+  text-decoration: none;
+  cursor: default;
+}
+a.chip,
+button.chip {
+  cursor: pointer;
+  transition: background-color 0.15s, color 0.15s;
+}
+a.chip:hover,
+button.chip:hover {
+  background: #2c2c3a;
+  color: var(--accent);
+}
+.chip-outline {
+  background: transparent;
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.3);
+  border-radius: 0.35rem;
+  padding: 0.15rem 0.5rem;
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  color: #d5d3de;
+}
+.chip-quiet {
+  background: transparent;
+  color: var(--text-muted);
+}
+
+.detail-tagline {
+  margin: -0.15rem 0 0.5rem;
+  font-style: italic;
+  color: var(--text-muted);
+  font-size: 1.05rem;
+}
+.detail-meta {
+  margin-bottom: 0.25rem;
+  color: #d5d3de;
+}
+.detail-progress {
+  display: flex;
+  align-items: center;
+  max-width: 22rem;
+  margin: 0.75rem 0 0.25rem;
+}
+.detail-progress .progress {
+  position: static;
+  flex: 1;
+  border-radius: 1rem;
+  overflow: hidden;
+  margin-right: 0.75rem;
+}
+.detail-progress .muted {
+  flex: none;
+  font-size: 0.85rem;
+}
+.detail-overview-wrap {
+  margin-top: 1rem;
+}
+.detail-overview {
+  margin-bottom: 0.25rem;
+}
+.detail-overview-clamped {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 4;
+  overflow: hidden;
+}
+.link-button {
+  padding: 0.15rem 0.4rem;
+  margin-left: -0.4rem;
+  border: 0;
+  border-radius: 0.4rem;
+  background: none;
+  color: var(--accent);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.neighbors {
+  display: flex;
+  flex-wrap: wrap;
+  margin: 1rem -0.4rem 0;
+}
+.neighbor {
+  display: block;
+  flex: 1 1 12rem;
+  min-width: 0;
+  max-width: 22rem;
+  margin: 0.4rem;
+  padding: 0.65rem 0.9rem;
+  border-radius: var(--radius);
+  background: var(--surface);
+  color: inherit;
+  text-decoration: none;
+  transition: background-color 0.15s;
+}
+.neighbor:hover {
+  background: var(--surface-raised);
+}
+.neighbor-label {
+  display: block;
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+.neighbor-title {
+  display: block;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-weight: 600;
+}
+
+.facts {
+  margin-bottom: 2rem;
+}
+.facts-list {
+  display: flex;
+  flex-wrap: wrap;
+  margin: 0.75rem -0.4rem 0;
+}
+.fact {
+  flex: 1 1 15rem;
+  max-width: 26rem;
+  min-width: 0;
+  margin: 0.4rem;
+  padding: 0.75rem 1rem;
+  border-radius: var(--radius);
+  background: var(--surface);
+}
+.fact dt {
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+.fact dd {
+  margin: 0.15rem 0 0;
+  overflow-wrap: break-word;
+}
+
+.letters {
+  display: flex;
+  flex-wrap: wrap;
+  margin: -0.25rem -0.15rem 1.25rem;
+}
+.letter {
+  min-width: 2.1rem;
+  height: 2.1rem;
+  margin: 0.15rem;
+  padding: 0 0.3rem;
+  border: 0;
+  border-radius: 0.45rem;
+  background: none;
+  color: var(--text-muted);
+  font: inherit;
+  font-size: 0.9rem;
+  font-weight: 650;
+  cursor: pointer;
+  transition: background-color 0.15s, color 0.15s;
+}
+.letter:hover {
+  background: var(--surface);
+  color: var(--text);
+}
+.letter[aria-pressed='true'] {
+  background: var(--accent);
+  color: var(--accent-ink);
+}
+
+.skeleton-line {
+  height: 1rem;
+  max-width: 34rem;
+  margin-bottom: 0.9rem;
+  border-radius: 0.4rem;
+  background: var(--surface);
+  animation: pulse 1.4s ease-in-out infinite;
+}
+.skeleton-title {
+  height: 2.4rem;
+  max-width: 20rem;
+  margin-bottom: 1.25rem;
+}
+.skeleton-short {
+  max-width: 14rem;
+}
+.card-skeleton .card-art {
+  background: var(--surface);
+}
+
+.hero-genres {
+  margin: 0 0 0.5rem;
+  white-space: pre-wrap;
+  color: var(--text-muted);
+  font-size: 0.9rem;
+}
+.recent {
+  margin-bottom: 2rem;
+}
+.player-clock {
+  flex: none;
+  margin-right: 1rem;
+  font-size: 0.85rem;
+  color: rgba(255, 255, 255, 0.75);
+}
+.episode-info .card-sub {
+  white-space: pre-wrap;
+}
+
+html[data-input='keys'] .chip:focus,
+html[data-input='keys'] .letter:focus,
+html[data-input='keys'] .neighbor:focus,
+html[data-input='keys'] .link-button:focus,
+html[data-input='keys'] .row-more:focus {
+  outline: none;
+  box-shadow: var(--focus-ring);
+}
+
+@media (max-width: 760px) {
+  .letters {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    margin-right: -4vw;
+    scrollbar-width: none;
+  }
+  .letters::-webkit-scrollbar {
+    display: none;
+  }
+  .letter {
+    flex: none;
+  }
+  .player-clock {
+    display: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .skeleton-line {
+    animation: none;
+  }
+}
+@media (max-width: 760px) {
+  .fact {
+    flex-basis: 40%;
+    padding: 0.6rem 0.8rem;
+  }
+}

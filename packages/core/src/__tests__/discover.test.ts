@@ -62,8 +62,8 @@ describe('people', () => {
       ],
     });
     expect(item.people).toEqual([
-      { id: 'p1', name: 'Ada', role: 'Captain', imageTag: 'x' },
-      { id: 'p2', name: 'Bo', role: 'Director', imageTag: null },
+      { id: 'p1', name: 'Ada', role: 'Captain', imageTag: 'x', kind: 'cast' },
+      { id: 'p2', name: 'Bo', role: 'Director', imageTag: null, kind: 'director' },
     ]);
   });
 });

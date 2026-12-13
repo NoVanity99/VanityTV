@@ -6,7 +6,7 @@ import { useAsync } from '../app/useAsync';
 import { useTitle } from '../app/useTitle';
 import { Button } from '../components/Button';
 import { PosterCard } from '../components/Card';
-import { EmptyState, ErrorState, Loading } from '../components/States';
+import { EmptyState, ErrorState, GridSkeleton } from '../components/States';
 
 /** Everything in the libraries that one cast or crew member worked on. */
 export function PersonScreen({ personId }: { personId: string }) {
@@ -24,7 +24,7 @@ export function PersonScreen({ personId }: { personId: string }) {
         </span>
       </div>
       {items.status === 'loading' ? (
-        <Loading />
+        <GridSkeleton count={12} />
       ) : items.status === 'error' ? (
         <ErrorState error={items.error} onRetry={items.reload} />
       ) : items.data.length === 0 ? (
