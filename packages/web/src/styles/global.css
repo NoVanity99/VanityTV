@@ -1478,3 +1478,37 @@ html[data-input='keys'] .card:focus .card-art {
     margin: 0 0 0.6rem;
   }
 }
+
+/* ---------- Navigation on phones and tablets ---------- */
+
+/* Tabs wrap onto more lines instead of scrolling off the edge, so every one is visible. */
+@media (max-width: 1100px) {
+  .nav {
+    flex-wrap: wrap;
+    overflow-x: visible;
+  }
+  .nav-link {
+    margin-bottom: 0.25rem;
+  }
+}
+@media (max-width: 760px) {
+  .topbar {
+    margin-bottom: 1rem;
+  }
+  /* Sign out and updates live on the Settings tab; the row is needed for tabs. */
+  .topbar-actions {
+    display: none;
+  }
+  .nav {
+    padding: 0;
+    margin: 0 -0.25rem;
+  }
+  .nav-link {
+    flex: 1 0 auto;
+    min-width: 28%;
+    margin: 0.25rem;
+    padding: 0.7rem 0.75rem;
+    text-align: center;
+    background: var(--surface);
+  }
+}
