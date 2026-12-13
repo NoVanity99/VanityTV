@@ -29,3 +29,40 @@ export function ErrorState({ error, onRetry, compact = false }: { error: unknown
     </div>
   );
 }
+
+/** Grey placeholder cards shown while a grid of posters loads. */
+export function GridSkeleton({ count = 18 }: { count?: number }) {
+  const cards = [];
+  for (let i = 0; i < count; i++) {
+    cards.push(
+      <div key={i} className="card card-poster card-skeleton">
+        <div className="card-art" />
+      </div>,
+    );
+  }
+  return (
+    <div className="grid" aria-busy="true" aria-label="Loading">
+      {cards}
+    </div>
+  );
+}
+
+/** The outline of a detail page, shown while it loads. */
+export function DetailSkeleton() {
+  return (
+    <div className="detail" aria-busy="true" aria-label="Loading">
+      <div className="detail-main">
+        <div className="detail-art card-poster card-skeleton">
+          <div className="card-art" />
+        </div>
+        <div className="detail-info">
+          <div className="skeleton-line skeleton-title" />
+          <div className="skeleton-line skeleton-short" />
+          <div className="skeleton-line" />
+          <div className="skeleton-line" />
+          <div className="skeleton-line skeleton-short" />
+        </div>
+      </div>
+    </div>
+  );
+}

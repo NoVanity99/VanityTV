@@ -1,7 +1,7 @@
 import { useRef, type ReactNode } from 'react';
 
 /** A titled, horizontally scrolling strip of cards. */
-export function Row({ title, children }: { title: string; children: ReactNode }) {
+export function Row({ title, children, moreHref }: { title: string; children: ReactNode; moreHref?: string }) {
   const scroller = useRef<HTMLDivElement>(null);
   const page = (direction: 1 | -1) => {
     const el = scroller.current;
@@ -16,7 +16,14 @@ export function Row({ title, children }: { title: string; children: ReactNode })
 
   return (
     <section className="row" aria-label={title}>
-      <h2 className="row-title">{title}</h2>
+      <div className="row-head">
+        <h2 className="row-title">{title}</h2>
+        {moreHref ? (
+          <a className="row-more" href={moreHref} aria-label={`See all: ${title}`}>
+            See all ›
+          </a>
+        ) : null}
+      </div>
       <div className="row-body">
         {/* Pointer-only paging; remotes and keyboards move card to card. */}
         <button type="button" className="row-page row-page-prev" tabIndex={-1} aria-hidden="true" onClick={() => page(-1)}>

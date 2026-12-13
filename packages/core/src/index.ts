@@ -5,6 +5,7 @@ export { addressCandidates, compareVersions, isMixedContent, probeServer } from 
 export { VanityClient, type VanityClientOptions } from './client';
 export type { ClientIdentity, ServerInfo, SessionState, StoredSession, UserSummary } from './types';
 export {
+  crewNames,
   episodeLabel,
   formatPosition,
   formatRuntime,
@@ -17,7 +18,25 @@ export {
   type UserState,
 } from './items';
 export { getEpisodes, getItem, getNextEpisode, getSeasons, pickSeason, setFavorite, setPlayed } from './details';
-export { EMPTY_SEARCH, MIN_SEARCH_LENGTH, hasResults, normalizeSearchTerm, search, type SearchResults } from './search';
+export {
+  EMPTY_SEARCH,
+  MIN_SEARCH_LENGTH,
+  getSuggestions,
+  hasResults,
+  normalizeSearchTerm,
+  rememberSearch,
+  search,
+  type SearchResults,
+} from './search';
+export {
+  channelLabel,
+  hdrLabel,
+  mapMediaInfo,
+  mediaBadges,
+  remainingMinutes,
+  resolutionLabel,
+  type MediaInfo,
+} from './mediaInfo';
 export { imageUrl, personImageUrl, type ImageOptions } from './images';
 export {
   SEGMENT_LABELS,
@@ -37,6 +56,7 @@ export {
   LIBRARY_PAGE_SIZE,
   LIBRARY_SORTS,
   WATCH_FILTERS,
+  LIBRARY_LETTERS,
   buildItemsRequest,
   defaultLibraryQuery,
   getLibraries,

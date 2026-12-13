@@ -20,3 +20,24 @@ export async function getEpisodeAfter({ api, userId }: ApiContext, episode: Pick
   });
   return pickFollowing((data.Items ?? []).map(mapItem), episode.id);
 }
+
+export interface EpisodeNeighbors {
+  previous: MediaItem | null;
+  next: MediaItem | null;
+}
+
+/** The episodes on either side of this one, for "previous" and "next" links. */
+export async function getEpisodeNeighbors({ api, userId }: ApiContext, episode: Pick<MediaItem, 'id' | 'seriesId'>): Promise<EpisodeNeighbors> {
+  if (!episode.seriesId) return { previous: null, next: null };
+  const { data } = await getShowApi(api).getEpisodes({
+    seriesId: episode.seriesId,
+    userId,
+    adjacentTo: episode.id,
+    ...CARD_IMAGE_OPTIONS,
+    enableImageTypes: [...CARD_IMAGE_OPTIONS.enableImageTypes],
+  });
+  const items = (data.Items ?? []).map(mapItem);
+  const index = items.findIndex((item) => item.id === episode.id);
+  if (index < 0) return { previous: null, next: null };
+  return { previous: items[index - 1] ?? null, next: items[index + 1] ?? null };
+}

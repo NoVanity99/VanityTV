@@ -14,4 +14,4 @@ export {
   type SubtitleTrack,
 } from './negotiate';
 export { PlaybackReporter, secondsToTicks, ticksToSeconds, type PlaybackSnapshot } from './reporter';
-export { getEpisodeAfter, pickFollowing } from './queue';
+export { getEpisodeAfter, getEpisodeNeighbors, pickFollowing, type EpisodeNeighbors } from './queue';

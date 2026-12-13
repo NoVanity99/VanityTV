@@ -22,6 +22,7 @@ import {
   type PlaybackSnapshot,
 } from '@vanitytv/core';
 import { client } from '../app/client';
+import { clockAfter } from '../app/time';
 import { getSettings, playbackCapabilities } from '../app/settings';
 import { buildPath, navigate, useRoute } from '../app/router';
 import { useAsync } from '../app/useAsync';
@@ -808,6 +809,9 @@ function Player({ item, startSeconds, offline }: { item: MediaItem; startSeconds
               <div className="player-title">{title}</div>
               {subtitle ? <div className="player-subtitle">{subtitle}</div> : null}
             </div>
+            {duration > 0 && shown < duration ? (
+              <span className="player-clock">Ends at {clockAfter((duration - shown) / 60 / (speed || 1))}</span>
+            ) : null}
             {plan ? (
               <span className="player-method">{local ? 'Downloaded' : plan.method === 'Transcode' ? 'Transcoding' : 'Direct play'}</span>
             ) : null}

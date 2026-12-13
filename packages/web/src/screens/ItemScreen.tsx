@@ -1,16 +1,21 @@
 import { useEffect, useState, type ReactNode } from 'react';
 import { useTitle } from '../app/useTitle';
 import {
+  crewNames,
   episodeLabel,
+  formatBytes,
   formatPosition,
   formatRuntime,
+  getEpisodeNeighbors,
   getEpisodes,
   getItem,
   getNextEpisode,
   getSeasons,
   getSimilar,
   imageUrl,
+  mediaBadges,
   pickSeason,
+  remainingMinutes,
   setFavorite,
   setPlayed,
   yearLabel,
@@ -20,18 +25,19 @@ import {
 import { client } from '../app/client';
 import { describeError, type ErrorText } from '../app/errorText';
 import { buildPath, href, navigate, useRoute } from '../app/router';
-import { useFocusContent } from '../app/Shell';
+import { useFocusContent, useLibraries } from '../app/Shell';
+import { clockAfter, formatDate } from '../app/time';
 import { useAsync } from '../app/useAsync';
 import { Button } from '../components/Button';
 import { DownloadButton } from '../components/DownloadButton';
 import { Artwork, PersonCard, PosterCard } from '../components/Card';
 import { Row } from '../components/Row';
 import { ErrorNotice } from '../components/ErrorNotice';
-import { EmptyState, ErrorState, Loading } from '../components/States';
+import { DetailSkeleton, EmptyState, ErrorState, Loading } from '../components/States';
 
 export function ItemScreen({ itemId }: { itemId: string }) {
   const state = useAsync(() => getItem(client.context, itemId), `item:${itemId}`);
-  if (state.status === 'loading') return <Loading />;
+  if (state.status === 'loading') return <DetailSkeleton />;
   if (state.status === 'error') return <ErrorState error={state.error} onRetry={state.reload} />;
   return <ItemDetail initial={state.data} />;
 }
@@ -71,13 +77,19 @@ function ItemDetail({ initial }: { initial: MediaItem }) {
   }
 
   const isEpisode = item.type === 'Episode';
+  const left = isSeries ? null : remainingMinutes(item.runtimeMinutes, item.positionTicks);
+  const seasons = isSeries && item.childCount ? `${item.childCount} ${item.childCount === 1 ? 'season' : 'seasons'}` : null;
   const meta = [
     isEpisode ? episodeLabel(item) : null,
-    isEpisode && item.premiereDate ? formatDate(item.premiereDate) : yearLabel(item),
+    isEpisode && item.premiereDate ? formatDate(item.premiereDate) : yearLabel(item, item.continuing !== true),
+    seasons,
     formatRuntime(item.runtimeMinutes),
     item.officialRating,
     item.communityRating ? `★ ${item.communityRating.toFixed(1)}` : null,
+    item.criticRating !== null ? `${Math.round(item.criticRating)}% critics` : null,
+    left !== null && left > 0 ? `Ends at ${clockAfter(left)}` : null,
   ].filter(Boolean);
+  const badges = mediaBadges(item.media);
 
   const playTarget = isSeries ? (next.data ?? null) : item;
 
@@ -101,8 +113,17 @@ function ItemDetail({ initial }: { initial: MediaItem }) {
             </a>
           ) : null}
           <h1>{item.name}</h1>
+          {item.tagline ? <p className="detail-tagline">{item.tagline}</p> : null}
           {meta.length > 0 ? <p className="detail-meta">{meta.join('  ·  ')}</p> : null}
-          {item.genres.length > 0 ? <p className="muted">{item.genres.join(', ')}</p> : null}
+          {badges.length > 0 ? (
+            <ul className="chips" aria-label="Quality">
+              {badges.map((badge) => (
+                <li key={badge} className="chip chip-outline">
+                  {badge}
+                </li>
+              ))}
+            </ul>
+          ) : null}
           <Actions
             item={item}
             playTarget={playTarget}
@@ -112,9 +133,20 @@ function ItemDetail({ initial }: { initial: MediaItem }) {
               setVersion((v) => v + 1);
             }}
           />
-          {item.overview ? <p className="detail-overview">{item.overview}</p> : null}
+          {item.progressPercent !== null && left !== null ? (
+            <div className="detail-progress">
+              <div className="progress">
+                <div style={{ width: `${item.progressPercent}%` }} />
+              </div>
+              <span className="muted">{formatRuntime(left)} left</span>
+            </div>
+          ) : null}
+          {item.overview ? <Overview text={item.overview} /> : null}
+          <Genres item={item} />
+          {isEpisode ? <Neighbors episode={item} /> : null}
         </div>
       </div>
+      <Facts item={item} />
       {isSeries ? <Seasons series={item} nextEpisode={next.data ?? null} version={version} /> : null}
       {item.people.length > 0 ? (
         <Row title={isEpisode ? 'Cast' : 'Cast & crew'}>
@@ -141,14 +173,97 @@ function Similar({ itemId }: { itemId: string }) {
   );
 }
 
-function formatDate(iso: string): string | null {
-  const date = new Date(iso);
-  if (isNaN(date.getTime())) return null;
-  try {
-    return date.toLocaleDateString(undefined, { year: 'numeric', month: 'short', day: 'numeric' });
-  } catch {
-    return iso.slice(0, 10);
-  }
+const LONG_OVERVIEW = 320;
+
+/** The description, folded to a few lines when it is long. */
+function Overview({ text }: { text: string }) {
+  const [open, setOpen] = useState(false);
+  const long = text.length > LONG_OVERVIEW;
+  return (
+    <div className="detail-overview-wrap">
+      <p className={`detail-overview${long && !open ? ' detail-overview-clamped' : ''}`}>{text}</p>
+      {long ? (
+        <button type="button" className="link-button" aria-expanded={open} onClick={() => setOpen(!open)}>
+          {open ? 'Show less' : 'Read more'}
+        </button>
+      ) : null}
+    </div>
+  );
+}
+
+/** Genres as chips; each opens the matching library filtered to that genre. */
+function Genres({ item }: { item: MediaItem }) {
+  const kind = item.type === 'Movie' ? 'movies' : 'tvshows';
+  const library = useLibraries().find((l) => l.kind === kind);
+  if (item.genres.length === 0) return null;
+  return (
+    <ul className="chips" aria-label="Genres">
+      {item.genres.map((genre) => (
+        <li key={genre}>
+          {library ? (
+            <a className="chip" href={href(buildPath(`/library/${library.id}`, { genre }))}>
+              {genre}
+            </a>
+          ) : (
+            <span className="chip">{genre}</span>
+          )}
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+/** Links to the episodes before and after this one. */
+function Neighbors({ episode }: { episode: MediaItem }) {
+  const around = useAsync(() => getEpisodeNeighbors(client.context, episode), `neighbors:${episode.id}`);
+  if (around.status !== 'ready' || (!around.data.previous && !around.data.next)) return null;
+  const link = (target: MediaItem | null, label: string) =>
+    target ? (
+      <a className="neighbor" href={href(`/item/${target.id}`)}>
+        <span className="neighbor-label">{label}</span>
+        <span className="neighbor-title">{[episodeLabel(target), target.name].filter(Boolean).join(' · ')}</span>
+      </a>
+    ) : null;
+  return (
+    <nav className="neighbors" aria-label="Other episodes">
+      {link(around.data.previous, '‹ Previous episode')}
+      {link(around.data.next, 'Next episode ›')}
+    </nav>
+  );
+}
+
+/** The fine print: who made it and what the file holds. */
+function Facts({ item }: { item: MediaItem }) {
+  const media = item.media;
+  const video = media ? [media.resolution, media.hdr, media.videoCodec].filter(Boolean).join(' · ') : '';
+  const file = media ? [media.sizeBytes ? formatBytes(media.sizeBytes) : null, media.container].filter(Boolean).join(' · ') : '';
+  const sound = media ? [media.audio, media.audioLanguages.join(', ')].filter(Boolean).join(' — ') : '';
+  const rows: Array<[string, string]> = [
+    ['Directed by', crewNames(item.people, 'director').slice(0, 3).join(', ')],
+    ['Written by', crewNames(item.people, 'writer').slice(0, 3).join(', ')],
+    [item.studios.length === 1 ? 'Studio' : 'Studios', item.studios.join(', ')],
+    ['Released', item.type !== 'Episode' && item.premiereDate ? (formatDate(item.premiereDate) ?? '') : ''],
+    ['Status', item.continuing === null ? '' : item.continuing ? 'Still airing' : 'Ended'],
+    ['Video', video],
+    ['Audio', sound],
+    ['Subtitles', media ? media.subtitleLanguages.join(', ') : ''],
+    ['File', file],
+  ];
+  const shown = rows.filter((row) => row[1]);
+  if (shown.length === 0) return null;
+  return (
+    <section className="facts" aria-label="Details">
+      <h2 className="row-title">Details</h2>
+      <dl className="facts-list">
+        {shown.map(([label, value]) => (
+          <div key={label} className="fact">
+            <dt>{label}</dt>
+            <dd>{value}</dd>
+          </div>
+        ))}
+      </dl>
+    </section>
+  );
 }
 
 function Actions({
@@ -290,7 +405,9 @@ function Episodes({ seriesId, seasonId, version }: { seriesId: string; seasonId:
               {episode.episodeNumber !== null ? `${episode.episodeNumber}. ` : ''}
               {episode.name}
             </div>
-            <div className="card-sub">{formatRuntime(episode.runtimeMinutes)}</div>
+            <div className="card-sub">
+              {[formatRuntime(episode.runtimeMinutes), episode.premiereDate ? formatDate(episode.premiereDate) : null].filter(Boolean).join('  ·  ')}
+            </div>
             {episode.overview ? <p className="episode-overview">{episode.overview}</p> : null}
           </div>
         </a>

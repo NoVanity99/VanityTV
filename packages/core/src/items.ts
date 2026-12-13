@@ -1,4 +1,5 @@
 import type { BaseItemDto, UserItemDataDto } from '@jellyfin/sdk/lib/generated-client/models';
+import { mapMediaInfo, type MediaInfo } from './mediaInfo';
 
 export type MediaItemType = 'Movie' | 'Series' | 'Season' | 'Episode' | 'BoxSet' | 'Folder' | 'Other';
 
@@ -45,6 +46,17 @@ export interface MediaItem {
   backdrop: ImageRef | null;
   /** Cast and crew, in billing order. Only filled in on detail requests. */
   people: Person[];
+  /** A one-line hook ("Why are they here?"). Detail requests only. */
+  tagline: string | null;
+  studios: string[];
+  /** 0-100 critic score, when the server has one. */
+  criticRating: number | null;
+  /** Series only: still airing? null when unknown. */
+  continuing: boolean | null;
+  /** Series and seasons: how many episodes or seasons are inside. */
+  childCount: number | null;
+  /** Picture, sound and file facts. Detail requests only. */
+  media: MediaInfo | null;
 }
 
 export interface Person {
@@ -53,6 +65,7 @@ export interface Person {
   /** Character played, or the job ("Director"). */
   role: string | null;
   imageTag: string | null;
+  kind: 'cast' | 'director' | 'writer' | 'crew';
 }
 
 const KNOWN_TYPES: readonly MediaItemType[] = ['Movie', 'Series', 'Season', 'Episode', 'BoxSet', 'Folder'];
@@ -92,7 +105,8 @@ function mapPeople(people: BaseItemDto['People']): Person[] {
     if (!person.Id || !person.Name || seen.has(person.Id)) continue;
     seen.add(person.Id);
     const job = person.Type && person.Type !== 'Actor' && person.Type !== 'GuestStar' ? person.Type : null;
-    result.push({ id: person.Id, name: person.Name, role: person.Role || job, imageTag: person.PrimaryImageTag ?? null });
+    const kind = !job ? 'cast' : job === 'Director' ? 'director' : job === 'Writer' ? 'writer' : 'crew';
+    result.push({ id: person.Id, name: person.Name, role: person.Role || job, imageTag: person.PrimaryImageTag ?? null, kind });
     if (result.length === MAX_PEOPLE) break;
   }
   return result;
@@ -140,6 +154,12 @@ export function mapItem(dto: BaseItemDto): MediaItem {
         : (ownThumb ?? backdrop ?? parentThumb),
     backdrop,
     people: mapPeople(dto.People),
+    tagline: dto.Taglines?.[0] || null,
+    studios: (dto.Studios ?? []).map((studio) => studio.Name ?? '').filter(Boolean).slice(0, 3),
+    criticRating: dto.CriticRating ?? null,
+    continuing: type === 'Series' && dto.Status ? dto.Status === 'Continuing' : null,
+    childCount: dto.ChildCount ?? null,
+    media: mapMediaInfo(dto.MediaSources),
   };
 }
 
@@ -173,4 +193,9 @@ export function yearLabel(item: Pick<MediaItem, 'type' | 'year' | 'endYear'>, se
   if (item.type !== 'Series') return String(item.year);
   if (item.endYear === null) return seriesEnded ? String(item.year) : `${item.year} – Present`;
   return item.endYear === item.year ? String(item.year) : `${item.year} – ${item.endYear}`;
+}
+
+/** Names of the people with one job, for "Directed by ..." lines. */
+export function crewNames(people: readonly Person[], kind: Person['kind']): string[] {
+  return people.filter((person) => person.kind === kind).map((person) => person.name);
 }

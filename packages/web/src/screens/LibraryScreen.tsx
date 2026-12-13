@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { useTitle } from '../app/useTitle';
 import {
   DEFAULT_DIRECTION,
+  LIBRARY_LETTERS,
   getLibraryGenres,
   getLibraryPage,
   getRandomItem,
@@ -18,7 +19,7 @@ import { usePagedItems } from '../app/usePagedItems';
 import { Button } from '../components/Button';
 import { PosterCard } from '../components/Card';
 import { Menu, type MenuOption } from '../components/Menu';
-import { EmptyState, ErrorState, Loading } from '../components/States';
+import { EmptyState, ErrorState, GridSkeleton, Loading } from '../components/States';
 import { pathForQuery, queryFromParams } from './libraryParams';
 
 const SORT_OPTIONS: MenuOption<LibrarySort>[] = [
@@ -96,7 +97,7 @@ function LibraryGrid({ library }: { library: Library }) {
     );
   };
 
-  const filtered = query.show !== 'all' || query.genre !== null;
+  const filtered = query.show !== 'all' || query.genre !== null || query.letter !== null;
   const noun = library.kind === 'movies' ? 'movies' : 'shows';
   const genreOptions: MenuOption<string>[] = [
     { value: ALL_GENRES, label: 'All genres' },
@@ -138,13 +139,30 @@ function LibraryGrid({ library }: { library: Library }) {
         </Button>
       </div>
 
+      {query.sort === 'name' ? (
+        <div className="letters" role="group" aria-label="Jump to a letter">
+          {LIBRARY_LETTERS.map((letter) => (
+            <button
+              key={letter}
+              type="button"
+              className="letter"
+              aria-pressed={query.letter === letter}
+              aria-label={letter === '#' ? 'Numbers and symbols' : letter}
+              onClick={() => update({ letter: query.letter === letter ? null : letter })}
+            >
+              {letter}
+            </button>
+          ))}
+        </div>
+      ) : null}
+
       {list.status === 'loading' ? (
-        <Loading />
+        <GridSkeleton />
       ) : list.status === 'error' ? (
         <ErrorState error={list.error} onRetry={list.retry} />
       ) : list.items.length === 0 ? (
         <EmptyState title={filtered ? `No ${noun} match these filters` : `This library has no ${noun} yet`}>
-          {filtered ? <Button onClick={() => update({ show: 'all', genre: null })}>Clear filters</Button> : null}
+          {filtered ? <Button onClick={() => update({ show: 'all', genre: null, letter: null })}>Clear filters</Button> : null}
         </EmptyState>
       ) : (
         <>

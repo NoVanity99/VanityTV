@@ -134,7 +134,7 @@ describe('formatting', () => {
 });
 
 describe('buildItemsRequest', () => {
-  const base: LibraryQuery = { libraryId: 'lib', kind: 'movies', sort: 'name', direction: 'asc', show: 'all', genre: null };
+  const base: LibraryQuery = { libraryId: 'lib', kind: 'movies', sort: 'name', direction: 'asc', show: 'all', genre: null, letter: null };
 
   it('asks for movies by name by default', () => {
     expect(buildItemsRequest(base, 'u', 0, 60)).toMatchObject({
@@ -200,7 +200,7 @@ describe('server queries', () => {
     const { ctx, lastUrl, requests } = context(() => ({ status: 200, data: { Items: [movie], TotalRecordCount: 130 } }));
     const page = await getLibraryPage(
       ctx,
-      { libraryId: 'lib', kind: 'movies', sort: 'rating', direction: 'desc', show: 'played', genre: 'Drama' },
+      { libraryId: 'lib', kind: 'movies', sort: 'rating', direction: 'desc', show: 'played', genre: 'Drama', letter: null },
       60,
     );
     expect(page.total).toBe(130);

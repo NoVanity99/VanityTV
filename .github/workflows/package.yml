@@ -65,8 +65,17 @@ jobs:
         with:
           distribution: temurin
           java-version: 21
+          cache: gradle
       - run: pnpm install --frozen-lockfile
-      - run: pnpm --filter @vanitytv/android run apk -PappVersionName=${{ env.VANITYTV_VERSION }} -PappVersionCode=${{ github.run_number }}
+      # The public download servers sometimes answer "too many requests"; wait and try again.
+      - name: Build APK
+        run: |
+          for attempt in 1 2 3; do
+            if pnpm --filter @vanitytv/android run apk -PappVersionName=${{ env.VANITYTV_VERSION }} -PappVersionCode=${{ github.run_number }}; then exit 0; fi
+            echo "Build attempt $attempt failed; retrying in 60 seconds"
+            sleep 60
+          done
+          exit 1
       - run: mv packages/android/android/app/build/outputs/apk/release/app-release.apk VanityTV-${{ env.VANITYTV_VERSION }}-android.apk
       - uses: actions/upload-artifact@v4
         with:
