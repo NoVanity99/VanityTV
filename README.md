@@ -78,7 +78,23 @@ The desktop and Android apps can save a movie, an episode or a whole show and pl
 - The shells only move bytes into files: `packages/desktop/downloads.cjs` (the app's data folder) and `DownloadsPlugin.java` in the Android project (app-specific storage, removed with the app).
 - Offline playback has no subtitle or audio-track choice, and progress made offline is kept on the device, not sent to the server.
 
-### Server address
+### Android Auto
+
+The Android app also shows up in Android Auto. On the car screen you can browse
+Continue, your movie and show libraries and Favorites, and **listen** to a
+title: the server sends the sound only. Cars do not let a phone app put video
+on the screen, so there is no picture. Where you stop is saved, so you can pick
+up in the app later with video.
+
+Because the app is installed from GitHub and not from the Play Store, Android
+Auto hides it until you allow it once:
+
+1. On the phone open **Settings → Connected devices → Android Auto**.
+2. Scroll to **Version** and tap it about ten times until it offers developer settings; accept.
+3. Tap the three dots (top right) → **Developer settings** → switch on **Unknown sources**.
+4. Open VanityTV on the phone once and sign in, then reconnect the phone to the car.
+
+## Server address
 
 The Jellyfin server address is built in (`packages/web/src/app/config.ts`); the app connects to it by itself. `VITE_SERVER_URL` in `.env.local` overrides it for development.
 
