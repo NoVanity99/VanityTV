@@ -78,3 +78,15 @@ export {
   type DownloadStatus,
   type SeriesDownloadSummary,
 } from './downloads';
+export {
+  DEFAULT_SETTINGS,
+  SETTINGS_STORAGE_KEY,
+  SETTING_CHOICES,
+  effectiveMaxBitrate,
+  loadSettings,
+  parseSettings,
+  sanitizeSettings,
+  saveSettings,
+  type NextEpisodeMode,
+  type Settings,
+} from './settings';

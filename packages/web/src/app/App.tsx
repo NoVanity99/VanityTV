@@ -7,6 +7,7 @@ import { LibraryScreen } from '../screens/LibraryScreen';
 import { PersonScreen } from '../screens/PersonScreen';
 import { PlayerScreen } from '../screens/PlayerScreen';
 import { SearchScreen } from '../screens/SearchScreen';
+import { SettingsScreen } from '../screens/SettingsScreen';
 import { SignInScreen } from '../screens/SignInScreen';
 import { StartingScreen, UnreachableScreen } from '../screens/StatusScreens';
 import { EmptyState } from '../components/States';
@@ -93,12 +94,12 @@ function SignedIn({ user }: { user: UserSummary }) {
   if (section === 'play' && id) return <PlayerScreen key={id} itemId={id} />;
   return (
     <Shell user={user}>
-      <SignedInRoutes />
+      <SignedInRoutes user={user} />
     </Shell>
   );
 }
 
-function SignedInRoutes() {
+function SignedInRoutes({ user }: { user: UserSummary }) {
   const { path, segments } = useRoute();
   const [section, id] = segments;
 
@@ -119,6 +120,7 @@ function SignedInRoutes() {
   if (section === 'person' && id) return <PersonScreen key={id} personId={id} />;
   if (section === 'search') return <SearchScreen />;
   if (section === 'downloads') return <DownloadsScreen />;
+  if (section === 'settings') return <SettingsScreen user={user} />;
   return (
     <EmptyState title="Page not found">
       <p className="muted">{path}</p>

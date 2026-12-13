@@ -1,7 +1,7 @@
 import { useSyncExternalStore } from 'react';
 import { DownloadManager, type DownloadBackend, type DownloadJob, type DownloadRecord } from '@vanitytv/core';
 import { client } from '../app/client';
-import { getCapabilities } from './capabilities';
+import { playbackCapabilities } from '../app/settings';
 import { createWebStorage } from './storage';
 
 /**
@@ -88,7 +88,7 @@ function create(backend: DownloadBackend): DownloadManager {
   return new DownloadManager({
     storage: createWebStorage(),
     backend,
-    getCapabilities,
+    getCapabilities: playbackCapabilities,
     getContext: () => {
       try {
         return client.context;

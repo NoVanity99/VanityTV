@@ -10,6 +10,7 @@ import {
   type MediaItem,
 } from '@vanitytv/core';
 import { client } from '../app/client';
+import { useSettings } from '../app/settings';
 import { useFocusContent, useLibraries } from '../app/Shell';
 import { useAsync, type AsyncState } from '../app/useAsync';
 import { LandscapeCard, PosterCard } from '../components/Card';
@@ -82,7 +83,8 @@ export function HomeScreen() {
   const hasResume = resume.status === 'ready' && resume.data.length > 0;
   const hasNextUp = nextUp.status === 'ready' && nextUp.data.length > 0;
   const topSettled = resume.status !== 'loading' && nextUp.status !== 'loading' && newest.status !== 'loading';
-  const featured = topSettled ? pickFeatured(resume.data ?? [], nextUp.data ?? [], newest.data ?? []) : null;
+  const { showHomeBanner } = useSettings();
+  const featured = topSettled && showHomeBanner ? pickFeatured(resume.data ?? [], nextUp.data ?? [], newest.data ?? []) : null;
   useFocusContent(topSettled);
 
   if (libraries.length === 0) {
@@ -96,7 +98,7 @@ export function HomeScreen() {
   return (
     <>
       <h1 className="visually-hidden">Home</h1>
-      {featured ? <Hero item={featured} /> : topSettled ? null : <div className="hero hero-loading" aria-hidden="true" />}
+      {featured ? <Hero item={featured} /> : topSettled || !showHomeBanner ? null : <div className="hero hero-loading" aria-hidden="true" />}
       <HomeRow title="Continue watching" state={resume} landscape autoFocus={!featured} />
       <HomeRow title="Next up" state={nextUp} landscape autoFocus={!featured && !hasResume} />
       <HomeRow title="My favorites" state={favorites} autoFocus={false} />
