@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { checkForUpdate, type AvailableUpdate, type UpdateTarget } from '@vanitytv/core';
 import { UPDATE_REPOSITORY } from '../app/config';
+import { getSettings } from '../app/settings';
 import { useBackHandler } from '../focus/hooks';
 import { focusFirst } from '../focus/navigation';
 import { installUpdate, updateTarget } from '../platform/updater';
@@ -68,8 +69,12 @@ export function UpdatePrompt({ paused }: { paused: boolean }) {
         },
       );
     };
-    check();
-    const timer = window.setInterval(check, RECHECK_MS);
+    const auto = () => {
+      // Read each time, so turning the setting off takes effect without a restart.
+      if (getSettings().autoCheckUpdates) check();
+    };
+    auto();
+    const timer = window.setInterval(auto, RECHECK_MS);
     window.addEventListener(CHECK_EVENT, checkNow);
     return () => {
       cancelled = true;

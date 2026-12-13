@@ -22,6 +22,7 @@ import {
   type PlaybackSnapshot,
 } from '@vanitytv/core';
 import { client } from '../app/client';
+import { getSettings, playbackCapabilities } from '../app/settings';
 import { buildPath, navigate, useRoute } from '../app/router';
 import { useAsync } from '../app/useAsync';
 import { Button } from '../components/Button';
@@ -155,7 +156,9 @@ function Player({ item, startSeconds, offline }: { item: MediaItem; startSeconds
   const [subtitleIndex, setSubtitleIndex] = useState<number | null>(null);
   const [subtitleSrc, setSubtitleSrc] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
-  const [speed, setSpeed] = useState(1);
+  // Read once per video: changing settings mid-playback should not disturb it.
+  const settings = useRef(getSettings()).current;
+  const [speed, setSpeed] = useState(settings.defaultSpeed);
   const [local, setLocal] = useState(false);
   const segments = useAsync(async () => (offline ? [] : getSkipSegments(client.context, item.id)), `segments:${item.id}`);
   /** Position being previewed while seeking, before it is applied. */
@@ -230,7 +233,7 @@ function Player({ item, startSeconds, offline }: { item: MediaItem; startSeconds
         let usingLocal = nextPlan !== null;
         if (!nextPlan) {
           try {
-            nextPlan = await negotiatePlayback(client.context, item.id, getCapabilities(), {
+            nextPlan = await negotiatePlayback(client.context, item.id, playbackCapabilities(), {
               ...options,
               level: session.failLevel,
             });
@@ -255,7 +258,7 @@ function Player({ item, startSeconds, offline }: { item: MediaItem; startSeconds
   );
 
   useEffect(() => {
-    void prepare({}, startSeconds);
+    void prepare(settings.subtitles === 'off' ? { subtitleIndex: null } : {}, startSeconds);
     return () => {
       session.loadId++;
       void stopReporting();
@@ -535,7 +538,8 @@ function Player({ item, startSeconds, offline }: { item: MediaItem; startSeconds
     if (duration > 0) session.position = duration;
     if (offline) downloads?.setPosition(item.id, 0, true);
     await stopReporting();
-    if (nextEpisode) setUpNext(UP_NEXT_SECONDS);
+    if (nextEpisode && settings.nextEpisode === 'immediately') void playNext();
+    else if (nextEpisode && settings.nextEpisode === 'countdown') setUpNext(UP_NEXT_SECONDS);
     else leavePlayer();
   };
 
@@ -581,6 +585,18 @@ function Player({ item, startSeconds, offline }: { item: MediaItem; startSeconds
   const skipSegment = () => {
     if (skippable) seekTo(skippable.endSeconds);
   };
+  // "Skip intros automatically": once per segment, so seeking back into an
+  // intro on purpose lets it play.
+  const autoSkipped = useRef<number | null>(null);
+  const skipStart = skippable ? skippable.startSeconds : null;
+  useEffect(() => {
+    if (!skippable || !settings.autoSkipIntros || autoSkipped.current === skippable.startSeconds) return;
+    if (skippable.kind !== 'intro' && skippable.kind !== 'recap') return;
+    autoSkipped.current = skippable.startSeconds;
+    seekTo(skippable.endSeconds);
+    setNotice(skippable.kind === 'intro' ? 'Skipped intro' : 'Skipped recap');
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [skipStart]);
 
   // ----- Keyboard and remote -----
 
@@ -604,8 +620,8 @@ function Player({ item, startSeconds, offline }: { item: MediaItem; startSeconds
     if (key === 'MediaPlay' || keyCode === 415) return consume(() => void video?.play().catch(() => undefined));
     if (key === 'MediaPause' || keyCode === 19) return consume(() => video?.pause());
     if (key === 'MediaStop' || keyCode === 413) return consume(() => void exit());
-    if (key === 'MediaFastForward' || keyCode === 417) return consume(() => seekBy(30));
-    if (key === 'MediaRewind' || keyCode === 412) return consume(() => seekBy(-10));
+    if (key === 'MediaFastForward' || keyCode === 417) return consume(() => seekBy(settings.seekForwardSeconds));
+    if (key === 'MediaRewind' || keyCode === 412) return consume(() => seekBy(-settings.seekBackSeconds));
     if (key === 'MediaTrackNext' && nextEpisode) return consume(() => void playNext());
 
     const active = document.activeElement;
@@ -824,8 +840,8 @@ function Player({ item, startSeconds, offline }: { item: MediaItem; startSeconds
             </div>
 
             <div className="player-buttons">
-              <button type="button" className="player-button player-text-button" aria-label="Back 10 seconds" onClick={() => seekBy(-10)}>
-                −10
+              <button type="button" className="player-button player-text-button" aria-label={`Back ${settings.seekBackSeconds} seconds`} onClick={() => seekBy(-settings.seekBackSeconds)}>
+                −{settings.seekBackSeconds}
               </button>
               <button
                 type="button"
@@ -837,8 +853,8 @@ function Player({ item, startSeconds, offline }: { item: MediaItem; startSeconds
               >
                 {paused ? <PlayIcon /> : <PauseIcon />}
               </button>
-              <button type="button" className="player-button player-text-button" aria-label="Forward 30 seconds" onClick={() => seekBy(30)}>
-                +30
+              <button type="button" className="player-button player-text-button" aria-label={`Forward ${settings.seekForwardSeconds} seconds`} onClick={() => seekBy(settings.seekForwardSeconds)}>
+                +{settings.seekForwardSeconds}
               </button>
               {nextEpisode ? (
                 <button type="button" className="player-button" aria-label="Next episode" onClick={() => void playNext()}>

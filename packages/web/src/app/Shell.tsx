@@ -74,6 +74,9 @@ export function Shell({ user, children }: { user: UserSummary; children: ReactNo
           <a className="nav-link" href={href('/search')} aria-current={current('/search')}>
             Search
           </a>
+          <a className="nav-link" href={href('/settings')} aria-current={current('/settings')}>
+            Settings
+          </a>
           {downloads ? (
             <a className="nav-link" href={href('/downloads')} aria-current={current('/downloads')}>
               Downloads

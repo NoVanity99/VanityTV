@@ -15,13 +15,17 @@ interface Props<T extends string> {
   /** Where the list opens relative to the button. */
   placement?: 'down' | 'up';
   align?: 'left' | 'right';
+  /** False when the label is already shown next to the menu. */
+  showLabel?: boolean;
+  /** Marks the button as where focus starts on its screen. */
+  autoFocus?: boolean;
 }
 
 /**
  * A button that opens a list of choices. Used instead of <select>, whose
  * native popup cannot be driven reliably by a TV remote.
  */
-export function Menu<T extends string>({ label, value, options, onSelect, placement = 'down', align = 'left' }: Props<T>) {
+export function Menu<T extends string>({ label, value, options, onSelect, placement = 'down', align = 'left', showLabel = true, autoFocus = false }: Props<T>) {
   const [open, setOpen] = useState(false);
   const button = useRef<HTMLButtonElement>(null);
   const current = options.find((o) => o.value === value);
@@ -43,9 +47,11 @@ export function Menu<T extends string>({ label, value, options, onSelect, placem
         className="btn btn-secondary menu-button"
         aria-haspopup="listbox"
         aria-expanded={open}
+        data-autofocus={autoFocus || undefined}
+        aria-label={showLabel ? undefined : `${label}: ${current?.label ?? ''}`}
         onClick={() => setOpen(true)}
       >
-        <span className="muted">{label}</span>
+        {showLabel ? <span className="muted">{label}</span> : null}
         <span>{current?.label ?? '—'}</span>
         <span aria-hidden="true">▾</span>
       </button>
