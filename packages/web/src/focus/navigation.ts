@@ -58,7 +58,10 @@ function focusElement(el: HTMLElement): void {
   if (typeof el.scrollIntoView !== 'function') return;
   // Things at the top of a page (the home banner) keep the page at the top,
   // so the navigation bar stays in view, as long as they fit on screen there.
-  if (el.closest('[data-scroll-top]') && el.getBoundingClientRect().bottom + window.pageYOffset <= window.innerHeight) {
+  // On very short screens (a phone held sideways) nothing fits; the top, with
+  // the tabs, is still the better place to start.
+  const fits = el.getBoundingClientRect().bottom + window.pageYOffset <= window.innerHeight;
+  if (el.closest('[data-scroll-top]') && (fits || window.innerHeight < 560)) {
     window.scrollTo(0, 0);
     return;
   }
